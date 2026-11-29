@@ -329,6 +329,8 @@ public static class ARLabSetup
         manAR.phien = phien;
         manAR.vatLieuVong = CreateVongMaterial();
         manAR.den = light;
+        manAR.shaderChu = Shader.Find("ARLab/ChuPhang") ?? throw new Exception("Khong tim thay shader ARLab/ChuPhang");
+        manAR.phongChu = AssetDatabase.LoadAssetAtPath<Font>(UiDir + "/Fonts/BeVietnamPro-Regular.ttf") ?? throw new Exception("Khong tim thay font BeVietnamPro");
         app.shaderKinh = Shader.Find("ARLab/KinhKhucXa") ?? throw new Exception("Khong tim thay shader ARLab/KinhKhucXa");
         app.vatLieuBong = CreateBongMaterial();
         app.manAR = manAR;
@@ -621,8 +623,7 @@ public static class ARLabSetup
                 await Awaitable.WaitForSecondsAsync(3f);
                 Debug.Log($"ARLAB_CHUP ar: kinh = {Object.FindAnyObjectByType<ThauKinhKhucXa>() != null}, nen sau kinh = {ThauKinhKhucXa.KhoangCachNen} m");
                 LuuAnh(rt, "18-chup-ar-thau-kinh.png");
-                typeof(ManHinhAR).GetMethod("TachRoi", an).Invoke(man, null);
-                typeof(ManHinhAR).GetMethod("BatTatChuThich", an).Invoke(man, null);
+                typeof(ManHinhAR).GetMethod("TachRoi", an).Invoke(man, null);   // chú thích + vòng phương hướng đã bật sẵn khi đặt
                 await Awaitable.WaitForSecondsAsync(1.5f);
                 LuuAnh(rt, "18-chup-ar-tach-roi.png");
                 Debug.Log("ARLAB_CHUP nhan: " + string.Join("; ", doc.rootVisualElement.Query<Label>(className: "nhan-bo-phan").ToList()
@@ -638,6 +639,165 @@ public static class ARLabSetup
         }
         Debug.Log("ARLAB_CHUP xong " + code);
         EditorApplication.Exit(code);
+    }
+
+    // ------------------------------------------------------------------ Kiểm góc nhìn (Play Mode + XR Simulation)
+    // Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.KiemTraGocNhin -logFile work/logs/...
+    // Đặt mô hình, tắt TrackedPoseDriver rồi tự đưa camera ra 5 góc: chip phải đúng, hướng neo không đổi;
+    // dịch camera sang tay trái → "Trái"; chạm ngắn / kéo 1 ngón (Xoay tay tắt) không xoay, không dời; Dời chỗ giữ hướng.
+    // Ảnh mỗi góc: work/logs/19-gocnhin-*.png. Tìm dòng ARLAB_GOCNHIN trong log.
+    const string CoGocNhin = "ARLAB_GOCNHIN";
+
+    public static void KiemTraGocNhin()
+    {
+        Setup();
+        EditorSceneManager.OpenScene(ScenePath);
+        SessionState.SetBool(CoGocNhin, true);
+        EditorApplication.playModeStateChanged += KhiVaoPlayGocNhin;
+        EditorApplication.EnterPlaymode();
+    }
+
+    static void KhiVaoPlayGocNhin(PlayModeStateChange s)
+    {
+        if (s != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(CoGocNhin, false)) return;
+        SessionState.SetBool(CoGocNhin, false);
+        EditorApplication.playModeStateChanged -= KhiVaoPlayGocNhin;
+        ChayKiemTraGocNhin();
+    }
+
+    static async void ChayKiemTraGocNhin()
+    {
+        int loi = 0;
+        void Sai(string s) { loi++; Debug.LogError("ARLAB_GOCNHIN sai: " + s); }
+        const BindingFlags an = BindingFlags.NonPublic | BindingFlags.Instance;
+        var doc = Object.FindAnyObjectByType<UIDocument>();
+        var rt = new RenderTexture(780, 1688, 24);
+        try
+        {
+            var app = Object.FindAnyObjectByType<AppARLab>();
+            await Awaitable.WaitForSecondsAsync(4f);
+            var ds = (System.Collections.IList)typeof(AppARLab).GetField("goi", an).GetValue(app);
+            GoiThiNghiem g = null;
+            foreach (GoiThiNghiem x in ds) if (g == null && x.CoMoHinh) g = x;
+            if (g == null) throw new Exception("khong co goi nao co mo hinh");
+            typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new object[] { g });
+            await Awaitable.WaitForSecondsAsync(5f);
+            typeof(AppARLab).GetMethod("VaoAR", an).Invoke(app, null);
+            var phien = Object.FindAnyObjectByType<PhienAR>();
+            float t0 = Time.realtimeSinceStartup;
+            while (!phien.DangChay && Time.realtimeSinceStartup - t0 < 30f) await Awaitable.NextFrameAsync();
+            if (!phien.DangChay) throw new Exception("khong bat duoc AR: " + phien.Loi);
+            await Awaitable.WaitForSecondsAsync(3f);
+
+            var man = Object.FindAnyObjectByType<ManHinhAR>();
+            var cam = Camera.main.transform;
+            Camera.main.targetTexture = rt;
+            doc.panelSettings.targetTexture = rt;
+            man.DatDeKiemTra(0.4f, 0.12f);
+            await Awaitable.WaitForSecondsAsync(1f);
+            cam.GetComponent<InputTrackedPoseDriver>().enabled = false;   // từ đây test tự đặt vị trí camera
+
+            var neo = GameObject.Find("MoHinhNeo").transform;
+            var pivot = GameObject.Find("XoayTiLe").transform;
+            var chipGoc = doc.rootVisualElement.Q<Label>("chipGoc");
+            Quaternion huong0 = neo.rotation;
+            Vector3 viTri0 = neo.position;
+            Debug.Log($"ARLAB_GOCNHIN goi {g.id}: neo {viTri0} huong {huong0.eulerAngles}, vong phuong huong {GameObject.Find("VongPhuongHuong")?.activeInHierarchy}, " +
+                      $"ban kinh {GameObject.Find("Cung_truoc").GetComponent<LineRenderer>().GetPosition(8).magnitude * 100f:0.0} cm");
+
+            // đặt camera theo phương vị az, nhìn vào tâm mô hình; dùng hệ của neo (không co giãn)
+            async Awaitable DatCamera(float az, float ngang, float cao)
+            {
+                float a = az * Mathf.Deg2Rad;
+                cam.position = neo.TransformPoint(new Vector3(Mathf.Sin(a) * ngang, cao, Mathf.Cos(a) * ngang));
+                cam.LookAt(neo.position + Vector3.up * 0.05f);
+                await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+            }
+
+            foreach (var (key, az, ngang, cao) in new[] { ("truoc", 0f, 0.5f, 0.3f), ("trai", 90f, 0.5f, 0.3f), ("sau", 180f, 0.5f, 0.3f),
+                                                          ("phai", 270f, 0.5f, 0.3f), ("tren", 30f, 0.15f, 0.9f) })
+            {
+                await DatCamera(az, ngang, cao);
+                await Awaitable.WaitForSecondsAsync(0.3f);
+                LuuAnh(rt, $"19-gocnhin-{key}.png");
+                Debug.Log($"ARLAB_GOCNHIN {key}: chip '{chipGoc.text}', goc {man.GocHienTai}");
+                if (man.GocHienTai != key || !chipGoc.text.Contains(GocNhin.Ten(key))) Sai($"camera o {key} nhung chip bao '{chipGoc.text}'");
+            }
+
+            // Kiểm dấu trái/phải: đứng trước, nhìn vào mô hình, dịch sang tay trái của camera
+            await DatCamera(0f, 0.5f, 0.3f);
+            cam.position -= cam.right * 0.9f;
+            await Awaitable.NextFrameAsync();
+            await Awaitable.NextFrameAsync();
+            Debug.Log($"ARLAB_GOCNHIN dich sang tay trai camera: chip '{chipGoc.text}'");
+            if (man.GocHienTai != "trai") Sai($"dich camera sang tay trai nhung chip bao '{chipGoc.text}' (sai dau trai/phai?)");
+
+            if (Quaternion.Angle(huong0, neo.rotation) > 0.01f || Vector3.Distance(viTri0, neo.position) > 1e-4f)
+                Sai($"neo doi khi di vong: {neo.position} {neo.rotation.eulerAngles}");
+
+            // Chạm ngắn và kéo 1 ngón khi Xoay tay tắt: mô hình không xoay, không dời
+            var vung = doc.rootVisualElement.Q("vungChamAR");
+            Vector2 giua = vung.worldBound.center;
+            void Gui(EventType loai, Vector2 p)
+            {
+                // panel vẽ vào RenderTexture: toạ độ sự kiện chính là toạ độ panel
+                var su = new Event { type = loai, mousePosition = p, button = 0 };
+                using EventBase e = loai == EventType.MouseDown ? PointerDownEvent.GetPooled(su)
+                                  : loai == EventType.MouseDrag ? (EventBase)PointerMoveEvent.GetPooled(su)
+                                  : PointerUpEvent.GetPooled(su);
+                e.target = vung;
+                vung.SendEvent(e);
+            }
+            async Awaitable Keo(float dx)
+            {
+                Gui(EventType.MouseDown, giua);
+                await Awaitable.NextFrameAsync();
+                if (dx != 0f)
+                {
+                    for (int i = 1; i <= 5; i++) { Gui(EventType.MouseDrag, giua + new Vector2(dx * i / 5f, 0f)); await Awaitable.NextFrameAsync(); }
+                }
+                Gui(EventType.MouseUp, giua + new Vector2(dx, 0f));
+                await Awaitable.NextFrameAsync();
+            }
+            Quaternion xoay0 = pivot.localRotation;
+            await DatCamera(180f, 0.5f, 0.3f);   // ra phía sau rồi chạm (lỗi cũ: mô hình quay mặt trước lại)
+            await Keo(0f);
+            await Keo(150f);
+            bool dungYen = Quaternion.Angle(xoay0, pivot.localRotation) < 0.01f && Quaternion.Angle(huong0, neo.rotation) < 0.01f &&
+                           Vector3.Distance(viTri0, neo.position) < 1e-4f;
+            Debug.Log($"ARLAB_GOCNHIN cham ngan + keo 1 ngon (xoay tay tat): mo hinh {(dungYen ? "dung yen" : "BI XOAY/DOI")}, chip '{chipGoc.text}'");
+            if (!dungYen) Sai("cham ngan / keo 1 ngon lam mo hinh xoay hoac doi");
+
+            // Xoay tay bật thì kéo phải xoay (xác nhận sự kiện chạm thật sự tới vùng chạm)
+            typeof(ManHinhAR).GetMethod("DatXoayTay", an).Invoke(man, new object[] { true });
+            await Keo(150f);
+            float daXoay = Quaternion.Angle(xoay0, pivot.localRotation);
+            Debug.Log($"ARLAB_GOCNHIN xoay tay bat, keo 150 diem: mo hinh xoay {daXoay:0.0} do");
+            if (daXoay < 1f) Sai("bat Xoay tay nhung keo khong xoay (su kien cham khong toi?)");
+            typeof(ManHinhAR).GetMethod("DatXoayTay", an).Invoke(man, new object[] { false });
+            pivot.localRotation = xoay0;
+
+            // Dời chỗ từ phía bên: giữ nguyên hướng neo (lỗi cũ: quay mặt trước về camera, lệch 90°)
+            await DatCamera(90f, 0.5f, 0.3f);
+            typeof(ManHinhAR).GetMethod("BatDauDoiCho", an).Invoke(man, null);
+            man.DatDeKiemTra(0.3f, 0.3f);
+            await Awaitable.NextFrameAsync();
+            var neoMoi = GameObject.Find("MoHinhNeo").transform;
+            float lech = Quaternion.Angle(huong0, neoMoi.rotation);
+            Debug.Log($"ARLAB_GOCNHIN doi cho: neo moi {neoMoi.position}, lech huong {lech:0.00} do");
+            if (lech > 0.01f) Sai($"doi cho lam doi huong neo {lech:0.0} do");
+            await Awaitable.WaitForSecondsAsync(0.3f);
+            LuuAnh(rt, "19-gocnhin-doi-cho.png");
+            man.Dong();
+        }
+        catch (Exception e) { Sai(e.ToString()); }
+        finally
+        {
+            if (doc != null && doc.panelSettings != null) doc.panelSettings.targetTexture = null;   // không để lại thay đổi trên asset
+        }
+        Debug.Log(loi == 0 ? "ARLAB_GOCNHIN OK" : $"ARLAB_GOCNHIN LOI {loi}");
+        EditorApplication.Exit(loi == 0 ? 0 : 1);
     }
 
     static Transform TaoHinhMau(Transform cam, Transform tam)

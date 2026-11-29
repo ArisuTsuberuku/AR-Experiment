@@ -20,7 +20,10 @@
       <ui:VisualElement name="khung3D" class="khung-3d">
         <ui:VisualElement class="hang-tren">
           <ui:Button name="nutQuayLai" text="‹" class="nut-tron" />
-          <ui:Label text="Xem 3D · camera tắt" class="chip-trang-thai" picking-mode="Ignore" />
+          <ui:VisualElement class="cot-chip" picking-mode="Ignore">
+            <ui:Label text="Xem 3D · camera tắt" class="chip-trang-thai" picking-mode="Ignore" />
+            <ui:Label text="Kéo để xoay. Muốn đi quanh vật: bấm Đặt vào không gian" class="dong-phu-chip" picking-mode="Ignore" />
+          </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="dangNap" text="Đang nạp mô hình…" class="dang-nap" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -50,7 +53,10 @@
       </ui:VisualElement>
       <ui:VisualElement class="hang-tren" picking-mode="Ignore">
         <ui:Button name="nutDongAR" text="×" class="nut-tron" />
-        <ui:Label name="chipAR" text="Đang khởi động AR…" class="chip-trang-thai" picking-mode="Ignore" />
+        <ui:VisualElement class="cot-chip" picking-mode="Ignore">
+          <ui:Label name="chipAR" text="Đang khởi động AR…" class="chip-trang-thai" picking-mode="Ignore" />
+          <ui:Label name="chipGoc" text="Đang nhìn: —" class="chip-trang-thai chip-goc an" picking-mode="Ignore" />
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="cum-duoi" picking-mode="Ignore">
         <ui:VisualElement name="theHuongDan" class="the-huong-dan">
@@ -66,6 +72,8 @@
           <ui:Label name="noiDungBang" class="chu-huong-dan" />
         </ui:VisualElement>
         <ui:VisualElement name="thanhCongCu" class="thanh-cong-cu an">
+          <ui:Button name="nutDoiCho" text="Dời chỗ" class="nut-cong-cu" />
+          <ui:Button name="nutXoayTay" text="Xoay tay" class="nut-cong-cu" />
           <ui:Button name="nutTiLe" text="Tỉ lệ 1:1" class="nut-cong-cu" />
           <ui:Button name="nutChuThich" text="Chú thích" class="nut-cong-cu" />
           <ui:Button name="nutTachRoi" text="Tách rời" class="nut-cong-cu" />

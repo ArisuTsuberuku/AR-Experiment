@@ -11,9 +11,11 @@ using UnityEngine.XR.ARSubsystems;
 /// <summary>
 /// Màn AR: tìm mặt phẳng (vòng ngắm) → "Đặt ở đây" → mô hình trên mặt bàn, có thanh công cụ
 /// (Tỉ lệ 1:1 · Chú thích · Tách rời · Chụp · Thông tin), ước lượng ánh sáng và kính khúc xạ.
-/// Thao tác: kéo 1 ngón xoay; chụm 2 ngón phóng to; chạm mặt phẳng dời chỗ; kéo dọc trên thấu kính nâng / hạ que.
+/// Thao tác: chụm 2 ngón phóng to; kéo dọc trên thấu kính nâng / hạ que; kéo 1 ngón xoay chỉ khi bật "Xoay tay";
+/// dời chỗ bằng nút "Dời chỗ" (giữ nguyên hướng neo). Chạm ngắn không làm gì, để đi vòng quanh mà không lỡ tay xoay / dời.
+/// Vòng phương hướng 4 màu quanh mô hình + chip "Đang nhìn: … · …°" (<see cref="GocNhin"/>); báo mất định vị.
 /// Tự tắt AR sau <see cref="TuTatSauGiay"/> giây không chạm, hoặc khi app vào nền.
-/// Cấu trúc: MoHinhNeo (ARAnchor) → XoayTiLe (xoay, tỉ lệ) → mô hình.
+/// Cấu trúc: MoHinhNeo (ARAnchor) → XoayTiLe (xoay, tỉ lệ) → mô hình; MoHinhNeo → VongPhuongHuong (xoay theo XoayTiLe, không co giãn).
 /// </summary>
 public class ManHinhAR : MonoBehaviour
 {
@@ -22,10 +24,17 @@ public class ManHinhAR : MonoBehaviour
     const float NangTachRoi = 0.04f;      // m, nút "Tách rời"
     const float NangToiDa = 0.06f;        // m, kéo dọc que
     const float ThoiGianTach = 0.4f;      // s
+    const float BanKinhHuongMin = 0.08f;  // m, vòng phương hướng
+    const string ChuMatDinhVi = "Mất định vị — đi chậm lại, hướng máy vào chỗ có hoa văn";
+
+    // màu tấm lót trong video thử, theo thứ tự GocNhin.CacCung (Trước, Trái, Sau, Phải)
+    static readonly Color32[] MauCung = { new(0xd6, 0x45, 0x41, 0xff), new(0x2f, 0x6f, 0xd6, 0xff), new(0xe0, 0xa4, 0x00, 0xff), new(0x2e, 0x9e, 0x5b, 0xff) };
 
     public PhienAR phien;
     public Material vatLieuVong;
     public Light den;
+    public Shader shaderChu;   // ARLab/ChuPhang
+    public Font phongChu;      // chữ nằm phẳng trên vòng phương hướng
 
     public event Action DaDong;
     public bool DangMo => man != null && !man.ClassListContains("an");
@@ -33,13 +42,18 @@ public class ManHinhAR : MonoBehaviour
     static readonly List<ARRaycastHit> s_Hits = new List<ARRaycastHit>();
 
     VisualElement goc, man, vungCham, lopNhan, theHuongDan, lopTamDung, thanhCongCu, bangDuoi;
-    Label chip, huongDan, tieuDeBang, noiDungBang;
-    Button nutDat, nutTachRoi, nutChuThich;
+    Label chip, chipGoc, huongDan, tieuDeBang, noiDungBang;
+    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay;
 
     GoiThiNghiem goi;
-    Transform moHinh, gocCu, pivot, cumThauKinh, tamQuang;
+    Transform moHinh, gocCu, pivot, cumThauKinh, tamQuang, vongHuong;
     Vector3 viTriGocThauKinh;
-    float chieuCao, tiLe = 1f, doNang;
+    float chieuCao, beNgang, tiLe = 1f, doNang;
+    bool dangDoi, xoayTay, matDinhVi;
+    string gocDangGiu;
+    Material vatLieuChu, vatLieuCung;
+    readonly List<LineRenderer> cungHuong = new List<LineRenderer>();
+    readonly List<Transform> chuHuong = new List<Transform>();
     GameObject neo;
     LineRenderer vong;
     ARRaycastManager raycast;
@@ -52,7 +66,6 @@ public class ManHinhAR : MonoBehaviour
     readonly List<(Transform nut, Label nhan)> nhanBoPhan = new List<(Transform, Label)>();
     readonly Dictionary<int, Vector2> ngon = new Dictionary<int, Vector2>();
     Vector2 diemBatDau;
-    float tBatDau;
     bool daKeo, keoQue;
 
     // ánh sáng của màn xem 3D, trả lại khi rời AR
@@ -75,14 +88,18 @@ public class ManHinhAR : MonoBehaviour
         thanhCongCu = goc.Q("thanhCongCu");
         bangDuoi = goc.Q("bangDuoi");
         chip = goc.Q<Label>("chipAR");
+        chipGoc = goc.Q<Label>("chipGoc");
         huongDan = goc.Q<Label>("huongDanAR");
         tieuDeBang = goc.Q<Label>("tieuDeBang");
         noiDungBang = goc.Q<Label>("noiDungBang");
         nutDat = goc.Q<Button>("nutDatAR");
         nutTachRoi = goc.Q<Button>("nutTachRoi");
         nutChuThich = goc.Q<Button>("nutChuThich");
+        nutXoayTay = goc.Q<Button>("nutXoayTay");
 
         nutDat.clicked += () => { if (choDat.HasValue) Dat(choDat.Value); };
+        goc.Q<Button>("nutDoiCho").clicked += BatDauDoiCho;
+        nutXoayTay.clicked += () => DatXoayTay(!xoayTay);
         goc.Q<Button>("nutDongAR").clicked += Dong;
         goc.Q<Button>("nutBatLai").clicked += () => StartCoroutine(BatAR());
         goc.Q<Button>("nutTiLe").clicked += () => DatTiLe(1f);
@@ -109,6 +126,11 @@ public class ManHinhAR : MonoBehaviour
         cumThauKinh = TimNut(moHinh, "ThauKinh");
         tamQuang = TimNut(moHinh, "TamQuang");
         if (cumThauKinh != null) viTriGocThauKinh = cumThauKinh.localPosition;
+        // bề ngang mô hình (bỏ tấm nhận bóng "BongDo" rộng gấp 3), đổi về mét theo chiều cao thật
+        Bounds? b = null;
+        foreach (var r in moHinh.GetComponentsInChildren<Renderer>())
+            if (r.name != "BongDo") { var h = b ?? r.bounds; h.Encapsulate(r.bounds); b = h; }
+        beNgang = b is { size: { y: > 1e-5f } } hb ? Mathf.Max(hb.size.x, hb.size.z) * chieuCao / hb.size.y : 0f;
         doNang = 0f;
         nutTachRoi.SetEnabled(cumThauKinh != null);   // đèn sợi đốt chỉ có 1 cụm
         man.RemoveFromClassList("an");
@@ -135,6 +157,8 @@ public class ManHinhAR : MonoBehaviour
         thanhCongCu.AddToClassList("an");
         bangDuoi.AddToClassList("an");
         theHuongDan.RemoveFromClassList("an");
+        chipGoc.AddToClassList("an");
+        DatMatDinhVi(false);
         nutDat.SetEnabled(false);
         chip.text = "Đang khởi động AR…";
         huongDan.text = "Cầm máy hướng về mặt bàn.";
@@ -167,6 +191,8 @@ public class ManHinhAR : MonoBehaviour
         thanhCongCu.AddToClassList("an");
         bangDuoi.AddToClassList("an");
         lopTamDung.RemoveFromClassList("an");
+        chipGoc.AddToClassList("an");
+        DatMatDinhVi(false);
         chip.text = "Camera đã tắt";
     }
 
@@ -191,9 +217,20 @@ public class ManHinhAR : MonoBehaviour
         if (neo != null) Destroy(neo);
         if (pivot != null) Destroy(pivot.gameObject);
         if (vong != null) Destroy(vong.gameObject);
+        if (vongHuong != null) Destroy(vongHuong.gameObject);
+        if (vatLieuChu != null) Destroy(vatLieuChu);
+        if (vatLieuCung != null) Destroy(vatLieuCung);
+        cungHuong.Clear();
+        chuHuong.Clear();
         neo = null;
         pivot = null;
         vong = null;
+        vongHuong = null;
+        vatLieuChu = null;
+        vatLieuCung = null;
+        dangDoi = false;
+        gocDangGiu = null;
+        DatXoayTay(false);
         tiLe = 1f;
         ngon.Clear();
         TraAnhSangGoc();
@@ -216,7 +253,17 @@ public class ManHinhAR : MonoBehaviour
             return;
         }
 
-        if (neo == null)
+        if (neo != null)
+        {
+            // vòng phương hướng xoay theo mô hình (Xoay tay) nhưng không co giãn theo tỉ lệ
+            vongHuong.localRotation = pivot.localRotation;
+            if (vatLieuChu.mainTexture != phongChu.material.mainTexture) vatLieuChu.mainTexture = phongChu.material.mainTexture;
+            CapNhatGocNhin();
+            bool mat = ARSession.state != ARSessionState.SessionTracking || ARSession.notTrackingReason != NotTrackingReason.None;
+            if (mat != matDinhVi) DatMatDinhVi(mat);
+        }
+
+        if (neo == null || dangDoi)
         {
             choDat = null;
             var giua = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -228,14 +275,14 @@ public class ManHinhAR : MonoBehaviour
             if (choDat.HasValue)
                 vong.transform.SetPositionAndRotation(choDat.Value.position + Vector3.up * 0.002f, choDat.Value.rotation);
             nutDat.SetEnabled(choDat.HasValue);
-            chip.text = TrangThai();
+            if (!matDinhVi) chip.text = TrangThai();
             huongDan.text = choDat.HasValue
                 ? "Vòng xanh nằm trên mặt bàn. Bấm \"Đặt ở đây\"."
                 : "Di chuyển máy chậm quanh mặt bàn để tìm mặt phẳng.";
             return;
         }
 
-        // đã đặt: ẩn lưới mặt phẳng (vẫn dùng để chạm dời chỗ), đo khoảng cách nền cho kính
+        // đã đặt: ẩn lưới mặt phẳng (vẫn dùng để đo nền và để dời chỗ), đo khoảng cách nền cho kính
         foreach (var p in matPhang.trackables)
             if (p.TryGetComponent<MeshRenderer>(out var mr) && mr.enabled) mr.enabled = false;
         if (tamQuang != null) DoKhoangCachNen();
@@ -292,11 +339,13 @@ public class ManHinhAR : MonoBehaviour
     // ------------------------------------------------------------------ Đặt, xoay, tỉ lệ
     void Dat(Pose pose)
     {
+        bool lanDau = neo == null;
         var rot = Quaternion.identity;
         var cam = Camera.main;
-        if (cam != null)
+        if (!lanDau) rot = neo.transform.rotation;   // dời chỗ: giữ nguyên hướng trong không gian
+        else if (cam != null)
         {
-            Vector3 veCam = cam.transform.position - pose.position;   // mặt trước mô hình hướng về người xem
+            Vector3 veCam = cam.transform.position - pose.position;   // lần đặt đầu: mặt trước mô hình hướng về người xem
             veCam.y = 0f;
             if (veCam.sqrMagnitude > 1e-6f) rot = Quaternion.LookRotation(veCam.normalized, Vector3.up);
         }
@@ -315,14 +364,58 @@ public class ManHinhAR : MonoBehaviour
         pivot.SetParent(neoMoi.transform, false);   // dời chỗ: giữ góc xoay người dùng đã chọn
         pivot.localPosition = Vector3.zero;
         pivot.localScale = Vector3.one * tiLe;
+        if (vongHuong == null) TaoVongHuong();
+        vongHuong.SetParent(neoMoi.transform, false);
+        vongHuong.localPosition = Vector3.up * 0.002f;
         if (neo != null) Destroy(neo);
         neo = neoMoi;
+        dangDoi = false;
 
         vong.enabled = false;
         theHuongDan.AddToClassList("an");
         thanhCongCu.RemoveFromClassList("an");
+        chipGoc.RemoveFromClassList("an");
+        if (lanDau) BatTatChuThich();   // đặt xong: hiện sẵn nhãn và vòng phương hướng
         CapNhatChip();
     }
+
+    void BatDauDoiCho()
+    {
+        if (neo == null) return;
+        dangDoi = true;
+        thanhCongCu.AddToClassList("an");
+        bangDuoi.AddToClassList("an");
+        theHuongDan.RemoveFromClassList("an");
+    }
+
+    void DatXoayTay(bool bat)
+    {
+        xoayTay = bat;
+        nutXoayTay?.EnableInClassList("nut-cong-cu--bat", bat);
+    }
+
+    void DatMatDinhVi(bool mat)
+    {
+        matDinhVi = mat;
+        chip.EnableInClassList("chip-trang-thai--loi", mat);
+        if (mat) chip.text = ChuMatDinhVi;
+        else CapNhatChip();
+    }
+
+    // Vị trí camera trong hệ mô hình (xoay theo XoayTiLe, không co giãn) → chip "Đang nhìn".
+    void CapNhatGocNhin()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        Vector3 v = Quaternion.Inverse(pivot.rotation) * (cam.transform.position - pivot.position);
+        var (key, az) = GocNhin.Tinh(v, chieuCao * tiLe * 0.5f, gocDangGiu);
+        gocDangGiu = key;
+        string s = $"Đang nhìn: {GocNhin.Ten(key)} · {Mathf.RoundToInt(az) % 360}°";
+        if (chipGoc.text != s) chipGoc.text = s;
+    }
+
+    /// <summary>Góc đang hiển thị trên chip (truoc|trai|phai|sau|tren), null khi chưa đặt.</summary>
+    public string GocHienTai => gocDangGiu;
 
     /// <summary>Chỉ để tự kiểm tra trong Editor (XR Simulation không có sẵn mặt phẳng): đặt mô hình trước camera.</summary>
     public void DatDeKiemTra(float xaM, float thapM)
@@ -338,12 +431,13 @@ public class ManHinhAR : MonoBehaviour
         tiLe = Mathf.Clamp(s, 0.2f, 5f);
         if (Mathf.Abs(tiLe - 1f) < 0.03f) tiLe = 1f;   // hít về 1:1
         if (pivot != null) pivot.localScale = Vector3.one * tiLe;
+        if (vongHuong != null) DungVongHuong();
         CapNhatChip();
     }
 
     void CapNhatChip()
     {
-        if (neo == null) return;
+        if (neo == null || matDinhVi) return;
         chip.text = $"x{So(tiLe, "0.00")} · cao {So(chieuCao * tiLe * 100f, "0.0")} cm";
     }
 
@@ -356,7 +450,6 @@ public class ManHinhAR : MonoBehaviour
         vungCham.CapturePointer(e.pointerId);
         if (ngon.Count != 1) return;
         diemBatDau = e.position;
-        tBatDau = Time.unscaledTime;
         daKeo = false;
         keoQue = cumThauKinh != null && pivot != null && TrungCumThauKinh(e.position);
     }
@@ -371,7 +464,7 @@ public class ManHinhAR : MonoBehaviour
             if (daKeo && pivot != null)
             {
                 if (keoQue) DoiDoNang(-(moi.y - cu.y) * MetMoiDiem());
-                else pivot.Rotate(0f, -(moi.x - cu.x) * 0.4f, 0f, Space.Self);
+                else if (xoayTay) pivot.Rotate(0f, -(moi.x - cu.x) * 0.4f, 0f, Space.Self);
             }
         }
         else if (ngon.Count == 2 && pivot != null)
@@ -385,13 +478,8 @@ public class ManHinhAR : MonoBehaviour
         ngon[e.pointerId] = moi;
     }
 
-    void KhiTha(PointerUpEvent e)
-    {
-        bool cham = ngon.Count == 1 && !daKeo && Time.unscaledTime - tBatDau < 0.5f;
-        Tha(e.pointerId);
-        if (cham && neo != null && raycast.Raycast(RaManHinh(e.position), s_Hits, TrackableType.PlaneWithinPolygon))
-            Dat(s_Hits[0].pose);   // chạm mặt phẳng: dời mô hình tới đó
-    }
+    // Chạm ngắn cố ý không làm gì (trước đây dời và quay mặt trước mô hình về người xem → trông như "không đổi góc").
+    void KhiTha(PointerUpEvent e) => Tha(e.pointerId);
 
     void Tha(int id)
     {
@@ -459,11 +547,13 @@ public class ManHinhAR : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ Chú thích, thông tin
+    // Nút Chú thích bật / tắt cả nhãn bộ phận và vòng phương hướng.
     void BatTatChuThich()
     {
-        bool bat = nhanBoPhan.Count == 0;
+        bool bat = !nutChuThich.ClassListContains("nut-cong-cu--bat");
         XoaChuThich();
         nutChuThich.EnableInClassList("nut-cong-cu--bat", bat);
+        if (vongHuong != null) vongHuong.gameObject.SetActive(bat);
         if (!bat) return;
         foreach (var (ten, nut) in BangTenBoPhan.LietKe(moHinh))
         {
@@ -548,6 +638,62 @@ public class ManHinhAR : MonoBehaviour
         {
             RenderSettings.ambientMode = AmbientMode.Skybox;
             RenderSettings.ambientProbe = le.ambientSphericalHarmonics.Value;
+        }
+    }
+
+    // ------------------------------------------------------------------ Vòng phương hướng trên mặt bàn
+    // 4 cung màu (Trước / Trái / Sau / Phải) + chữ nằm phẳng, đọc được từ bên ngoài vòng.
+    void TaoVongHuong()
+    {
+        vongHuong = new GameObject("VongPhuongHuong").transform;
+        vatLieuCung = new Material(shaderChu);
+        vatLieuChu = new Material(shaderChu) { mainTexture = phongChu.material.mainTexture };
+        for (int i = 0; i < 4; i++)
+        {
+            var lr = new GameObject("Cung_" + GocNhin.CacCung[i]).AddComponent<LineRenderer>();
+            lr.transform.SetParent(vongHuong, false);
+            lr.sharedMaterial = vatLieuCung;
+            lr.startColor = lr.endColor = MauCung[i];
+            lr.useWorldSpace = false;
+            lr.widthMultiplier = 0.006f;
+            lr.numCapVertices = 2;
+            lr.shadowCastingMode = ShadowCastingMode.Off;
+            cungHuong.Add(lr);
+
+            var tm = new GameObject("Chu_" + GocNhin.CacCung[i]).AddComponent<TextMesh>();
+            tm.transform.SetParent(vongHuong, false);
+            tm.transform.localRotation = Quaternion.Euler(90f, i * 90f + 180f, 0f);   // nằm phẳng, đầu chữ hướng vào tâm
+            tm.font = phongChu;
+            tm.fontSize = 64;
+            tm.characterSize = 0.1f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.text = GocNhin.Ten(GocNhin.CacCung[i]);
+            tm.color = MauCung[i];
+            var mr = tm.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = vatLieuChu;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            chuHuong.Add(tm.transform);
+        }
+        DungVongHuong();
+    }
+
+    // Bán kính = 0,6 × bề ngang mô hình ở tỉ lệ hiện tại, tối thiểu 8 cm. Gọi lại khi đổi tỉ lệ.
+    void DungVongHuong()
+    {
+        float r = Mathf.Max(0.6f * beNgang * tiLe, BanKinhHuongMin);
+        const int n = 17;
+        for (int i = 0; i < 4; i++)
+        {
+            var lr = cungHuong[i];
+            lr.positionCount = n;
+            for (int k = 0; k < n; k++)
+            {
+                float g = (i * 90f - 36f + 72f * k / (n - 1)) * Mathf.Deg2Rad;   // cung 72°, chừa khe giữa các màu
+                lr.SetPosition(k, new Vector3(Mathf.Sin(g), 0f, Mathf.Cos(g)) * r);
+            }
+            float a = i * 90f * Mathf.Deg2Rad;
+            chuHuong[i].localPosition = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (r + 0.02f);
+            chuHuong[i].localScale = Vector3.one * 0.03f;   // chữ cao ≈ 1,5 cm
         }
     }
 

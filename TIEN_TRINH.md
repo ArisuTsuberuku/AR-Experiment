@@ -21,10 +21,35 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 9. **Thầy:** cài ffmpeg và `pip install scipy pandas` (GĐ 2).
 10. **Thầy quyết định ⏸:** dự án Firebase tạo mới hay dùng chung; repo công khai hay riêng tư.
 11. **Thầy:** tải lại gói thử `phat5goc.html` + 5 video `AR-Lab_test-dong-bo_*.mp4` (chat Cowork 27/11) vào `tools/video-5-goc/`; tải 5 video lên YouTube (Không công khai, cho nhúng); quyết nơi đặt trang phát ⏸.
-12. **Claude Code:** phiên A — sửa góc nhìn theo phiếu v0.3 phần A (prompt P1 trong `docs/reports/2026-11-29-phuong-huong-video-5-goc-va-quy-trinh.md`).
+12. **Thầy:** cài `work/build/ARLab.apk` (29/11, bản v0.3 phần A, 35,6 MB). Trên SOG06, đi một vòng 360° quanh đèn sợi đốt: chip "Đang nhìn" phải đổi Trước → Trái → Sau → Phải và mô hình đứng yên. Thử thêm Dời chỗ, Xoay tay, chạm ngắn khi đi vòng; quan sát chip đỏ "Mất định vị" khi đi qua chỗ bàn trơn. Ghi kết quả vào mục 6 phiếu v0.3.
 13. **Claude Code:** phiên B — 5 ô link YouTube + lớp video theo phiếu v0.3b (prompt P2).
 
 ## Nhật ký
+
+### 2026-11-29 (10:15) — App v0.3 phần A: góc nhìn không bị "reset", vòng phương hướng, chip "Đang nhìn" (Claude Code)
+
+Làm theo phiếu `docs/handoff/2026-11-27-app-v03-goc-nhin-va-video-tham-chieu.md` mục 3.A1–A6, chỉ phần A. Phần B (video, WebView, 5 ô link) chưa làm.
+
+Đã làm:
+
+- Commit riêng 4 tài liệu của Cowork (`24688b6`).
+- Chạm ngắn không còn dời mô hình hay quay mặt trước về người xem. Chỉ lần đặt đầu mới quay về người xem; nút **Dời chỗ** giữ nguyên hướng neo. Xoay 1 ngón mặc định tắt, bật bằng nút **Xoay tay**.
+- Lớp thuần `GocNhin.cs` (vị trí camera trong hệ mô hình → `truoc|trai|phai|sau|tren` + độ, vùng đệm 10°, góc Trên vào 55° / ra 45°). Dùng được cho camera ảo màn Xem 3D ở phiên sau.
+- Vòng phương hướng 4 màu, chữ nằm phẳng trên mặt bàn (shader mới `ARLab/ChuPhang`). Chip "Đang nhìn: … · …°". Chip đỏ khi mất định vị. Dòng phụ ở màn Xem 3D.
+- Thầy duyệt 4 điểm (29/11): vòng và chip bám theo mô hình khi Xoay tay; Chú thích bật sẵn khi đặt và ẩn/hiện cả nhãn lẫn vòng; chip góc tách riêng; không có nút Huỷ dời chỗ.
+
+Kiểm tra:
+
+- `unity test` EditMode `GocNhinTests`: 8/8 đạt (`work/logs/19-test-gocnhin.xml`).
+- `ARLabSetup.KiemTraGocNhin` (XR Simulation): `ARLAB_GOCNHIN OK`. Chip đúng 5 góc; neo không đổi hướng và vị trí; chạm ngắn và kéo 1 ngón (Xoay tay tắt) không xoay, không dời; dời chỗ lệch 0,00°. **Dấu trái/phải đúng**: dịch camera sang tay trái thì chip báo "Trái · 61°". Ảnh ở `work/logs/19-gocnhin-*.png`.
+- `ChupGiaoDien` đạt (khúc xạ vẫn đúng chiều); `KiemTraAR` đạt.
+- Build: `ARLAB_BUILD Succeeded`, 0 lỗi, APK 35,6 MB. `aapt`: minSdk 26, ARCore `required`, không có `com.google.ar.core.depth`, không có tệp XR Simulation.
+
+Phát hiện: lần đầu vòng to gấp khoảng 3 lần vì hộp bao tính cả tấm nhận bóng "BongDo"; đã sửa để bỏ tấm này khi đo. AR Foundation 6.6.2 ghi `AssertionException` khi tạo neo thứ hai (lỗi trong gói, chỉ hiện ở Editor, có từ v0.2). Chi tiết ở mục 6 phiếu.
+
+Chưa kiểm: báo mất định vị (Simulation không giả lập được) và đi vòng trên máy thật.
+
+Tiếp: thầy thử APK (mục Tiếp 12); Claude Code làm phiên B theo phiếu v0.3b (mục Tiếp 13).
 
 ### 2026-11-29 (09:50) — Phương hướng app tạm 5 video, hướng dài hạn, quy trình + prompt mẫu (Cowork)
 

@@ -48,9 +48,9 @@
 
 ## 4. Tiêu chí đạt
 
-- [ ] XR Simulation: đặt mô hình, đưa camera mô phỏng lần lượt ra trước / trái / sau / phải / trên → chip báo đúng 5 góc; hướng thế giới của neo không đổi; một cú chạm ngắn không làm mô hình xoay hay dời. Ghi log `ARLAB_GOCNHIN OK`.
-- [ ] Kiểm dấu trái/phải: trong XR Simulation đứng trước mô hình, dịch camera sang **tay trái của camera** → chip phải báo "Trái". Nếu sai dấu, sửa công thức và ghi vào mục 6.
-- [ ] Build sạch, `aapt` xác nhận vẫn: ARCore `required`, không có `com.google.ar.core.depth`, minSdk 26; ghi dung lượng APK.
+- [x] XR Simulation: đặt mô hình, đưa camera mô phỏng lần lượt ra trước / trái / sau / phải / trên → chip báo đúng 5 góc; hướng thế giới của neo không đổi; một cú chạm ngắn không làm mô hình xoay hay dời. Ghi log `ARLAB_GOCNHIN OK`.
+- [x] Kiểm dấu trái/phải: trong XR Simulation đứng trước mô hình, dịch camera sang **tay trái của camera** → chip phải báo "Trái". Nếu sai dấu, sửa công thức và ghi vào mục 6.
+- [x] Build sạch, `aapt` xác nhận vẫn: ARCore `required`, không có `com.google.ar.core.depth`, minSdk 26; ghi dung lượng APK.
 - [ ] Trên Sony SOG06 (thầy thử): đi một vòng 360° quanh đèn sợi đốt, chip đổi Trước → Trái → Sau → Phải; mô hình đứng yên.
 - [ ] Trên Sony SOG06: 5 video phát; đi vòng thì video đổi theo góc; đồng hồ trên hình (`t = …`) không nhảy về 0 khi đổi; `baoCao().lechLonNhat10s` dưới 150 ms. Ghi số đo vào mục 6.
 - [ ] Nếu máy không chạy nổi 5 trình phát YouTube: ghi hiện tượng, đề xuất dự phòng (2 trình phát, hoặc 5 MP4 trên Firebase + VideoPlayer) và hỏi thầy, không tự chuyển.
@@ -65,7 +65,26 @@
 ## 6. Kết quả (agent nhận ghi)
 
 - 5 link YouTube (thầy điền): Trước … · Trái … · Phải … · Sau … · Trên …
-- Đã làm:
-- File sinh ra:
+- Đã làm (phần A, Claude Code 29/11; phần B chưa làm):
+  - A1: `Dat()` chỉ quay mặt trước về người xem ở lần đặt đầu; dời chỗ dùng lại hướng neo cũ.
+  - A2: bỏ chạm-ngắn-để-dời (chạm ngắn không làm gì). Nút **Dời chỗ** hiện lại vòng ngắm, bấm "Đặt ở đây" để đặt. Nút **Xoay tay** mặc định tắt. Kéo dọc que thấu kính giữ nguyên. Thanh công cụ thành 2 hàng (7 nút).
+  - A3: vòng phương hướng gồm 4 cung 72° (Trước đỏ, Trái xanh dương, Sau vàng, Phải xanh lá) và chữ nằm phẳng, đầu chữ hướng vào tâm. Bán kính = max(0,6 × bề ngang × tỉ lệ, 8 cm); bề ngang đo không tính tấm nhận bóng. Vòng xoay theo mô hình khi Xoay tay nhưng không co giãn. Nút **Chú thích** bật/tắt cả nhãn và vòng; đặt xong thì bật sẵn (thầy duyệt 29/11).
+  - A4: lớp thuần `GocNhin.cs`, công thức như mục A4 nhưng tính trong hệ của mô hình (`XoayTiLe`, bỏ co giãn) thay vì hệ neo; khi Xoay tay tắt thì hai hệ trùng nhau (thầy duyệt 29/11). Chip thứ hai "Đang nhìn: Sau · 180°" nằm dưới chip tỉ lệ; ở góc Trên vẫn ghi độ phương ngang.
+  - **Kết luận dấu trái/phải: công thức đúng, không phải sửa.** Đứng trước mô hình, dịch camera sang tay trái của camera thì chip báo "Trái · 61°" (x > 0 là tay trái người xem).
+  - A5: sau khi đặt, nếu `ARSession.state` khác `SessionTracking` hoặc `notTrackingReason` khác `None` thì chip trên cùng chuyển đỏ: "Mất định vị — đi chậm lại, hướng máy vào chỗ có hoa văn".
+  - A6: màn Xem 3D có dòng phụ "Kéo để xoay. Muốn đi quanh vật: bấm Đặt vào không gian".
+- File sinh ra: `unity/ARLab/Assets/Scripts/GocNhin.cs`, `Assets/Editor/Tests/GocNhinTests.cs`, `Assets/Shaders/ChuPhang.shader` (màu phẳng có che khuất cho vòng và chữ, vì "GUI/Text Shader" của TextMesh luôn vẽ đè lên mô hình). Sửa `ManHinhAR.cs`, `ARLab.uxml`, `ARLab.uss`, `ARLabSetup.cs` (thêm `KiemTraGocNhin`). APK `work/build/ARLab.apk`.
 - Kiểm tra đã chạy và kết quả:
+  - `unity test --mode EditMode --filter GocNhinTests`: 8/8 đạt (5 góc chuẩn, tay trái = Trái, ranh giới ±45°, vùng đệm 10° kể cả qua mốc 0/360°, vào Trên ở 55° và ra ở 45°). Kết quả ở `work/logs/19-test-gocnhin.xml`.
+  - `ARLabSetup.KiemTraGocNhin` (XR Simulation, đèn sợi đốt): **`ARLAB_GOCNHIN OK`** (`work/logs/19-gocnhin.log`).
+    - Camera ra Trước/Trái/Sau/Phải/Trên thì chip báo đúng 0°/90°/180°/270°/Trên; hướng và vị trí neo không đổi.
+    - Từ phía sau, chạm ngắn rồi kéo 1 ngón 150 điểm: mô hình đứng yên. Bật Xoay tay rồi kéo cùng mức: mô hình xoay 60° (chứng tỏ sự kiện chạm có tới vùng chạm).
+    - Dời chỗ khi đứng ở phía Trái: hướng neo mới lệch 0,00°.
+    - Ảnh: `work/logs/19-gocnhin-{truoc,trai,sau,phai,tren,doi-cho}.png`.
+  - `ChupGiaoDien` đạt (khúc xạ vẫn đúng chiều ảnh; có ảnh màn Xem 3D với dòng phụ và ảnh AR thấu kính có vòng). `KiemTraAR` đạt.
+  - Build: `ARLAB_BUILD Succeeded`, 0 lỗi, 1 phút 39 giây, **APK 35,6 MB**. `aapt`: minSdk 26, targetSdk 36, ARCore `required`, không có `com.google.ar.core.depth`, không có tệp XR Simulation. versionName vẫn 0.2.0.
 - Chưa làm được / cần hỏi:
+  - XR Simulation không có sẵn mặt phẳng nên phép thử chạm ngắn không chứng minh được lỗi cũ (bản cũ cũng chỉ dời khi chạm trúng mặt phẳng). Chỗ bảo đảm là nhánh chạm-để-dời đã bị xoá khỏi mã.
+  - Báo mất định vị không giả lập được trong Simulation: cần thầy thử trên Sony SOG06.
+  - Khi dời chỗ, Editor ghi một `AssertionException` từ AR Foundation 6.6.2: `ARTrackableManager.CreateTrackableFromExisting` đăng ký neo trước khi gán mã định danh, nên neo thứ hai báo trùng. Lỗi nằm trong gói, có từ v0.2 (chạm-để-dời cũ đi cùng đường); bản phát hành bỏ assert; neo mới vẫn đặt đúng. Nếu trên máy thật thấy mô hình biến mất sau khi dời thì chuyển sang `ARAnchorManager.TryAddAnchorAsync`.
+  - Thầy thử trên SOG06 theo tiêu chí mục 4 (đi một vòng 360°: chip Trước → Trái → Sau → Phải, mô hình đứng yên).

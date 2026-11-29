@@ -254,6 +254,31 @@
   font-size: 12px;
 }
 
+.cot-chip {
+  flex-shrink: 1;
+  align-items: flex-start;
+}
+
+.chip-goc {
+  margin-top: 6px;
+  color: var(--chu);
+}
+
+.chip-trang-thai--loi {
+  border-color: #E5484D;
+  background-color: rgba(120, 20, 24, 0.85);
+  color: #FFFFFF;
+  white-space: normal;
+}
+
+.dong-phu-chip {
+  margin-top: 6px;
+  margin-left: 4px;
+  color: var(--chu-phu);
+  font-size: 11px;
+  white-space: normal;
+}
+
 .dang-nap {
   align-self: center;
   margin-bottom: 150px;
@@ -439,6 +464,7 @@
 
 .thanh-cong-cu {
   flex-direction: row;
+  flex-wrap: wrap;
   padding: 6px;
   border-radius: 24px;
   border-width: 1px;
@@ -448,7 +474,7 @@
 
 .nut-cong-cu {
   flex-grow: 1;
-  flex-basis: 0;
+  flex-basis: 22%;   /* 7 nút: 2 hàng (4 + 3) */
   height: 48px;
   border-radius: 18px;
   font-size: 12px;
