@@ -1,0 +1,25 @@
+# Sinh bởi Firebase CLI (firebase init hosting:github), sửa theo phiếu vận hành không phụ thuộc PC, phần A.2:
+# pull request → dựng gói rồi deploy kênh xem trước (link hiện trong PR), hết hạn sau 7 ngày. Kênh live không đổi.
+name: Xem trước gói trong pull request
+on: pull_request
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+jobs:
+  build_and_preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/phat_hanh_goi.py --kiem-tra
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ARLAB_THI_NGHIEM }}
+          projectId: arlab-thi-nghiem
+          entryPoint: firebase
+          expires: 7d

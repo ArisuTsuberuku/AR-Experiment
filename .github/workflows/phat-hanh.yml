@@ -1,0 +1,41 @@
+# Tự phát hành gói thí nghiệm lên Firebase Hosting khi push main có đổi gói (phiếu vận hành không phụ thuộc PC, phần A).
+# Script từ chối (gói sai, mất mạng tới máy chủ) thì dừng trước bước deploy: máy chủ giữ bản cũ.
+name: Phát hành gói
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experiments/**"
+      - "tools/phat_hanh_goi.py"
+      - "tools/video-5-goc/**"
+      - "tools/app.json"
+      - "firebase/firebase.json"
+      - ".github/workflows/phat-hanh.yml"
+  workflow_dispatch:
+
+concurrency: phat-hanh   # hai lần push sát nhau: deploy lần lượt, không chồng nhau
+
+permissions:
+  contents: read
+
+jobs:
+  phat-hanh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test quy tắc từ chối
+        run: python -m unittest tools/test_phat_hanh_goi.py
+      - name: Dựng firebase/public và kiểm gói
+        run: python tools/phat_hanh_goi.py --kiem-tra
+      - name: Deploy kênh live
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ARLAB_THI_NGHIEM }}
+          projectId: arlab-thi-nghiem
+          entryPoint: firebase
+          channelId: live

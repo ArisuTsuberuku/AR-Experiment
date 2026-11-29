@@ -14,7 +14,16 @@ Dự án `arlab-thi-nghiem` (tên hiển thị "AR Lab", gói miễn phí Spark)
 
 `firebase/public/` do script dựng ra, không vào git.
 
-## Phát hành (chạy tay trên máy có Firebase CLI đã đăng nhập)
+## Phát hành tự động (GitHub Actions)
+
+Sửa gói trong `experiments/` (nhớ tăng `version`), commit, push lên `main`. Workflow `.github/workflows/phat-hanh.yml` tự chạy khi push có đổi `experiments/**`, `tools/phat_hanh_goi.py`, `tools/video-5-goc/**`, `tools/app.json` hoặc `firebase/firebase.json`: chạy test → `phat_hanh_goi.py --kiem-tra` → deploy kênh live. Không cần máy PC này.
+
+- Xem lần chạy: github.com → repo → tab **Actions** → "Phát hành gói". Dấu xanh: đã lên máy chủ. Dấu đỏ: mở lần chạy, bước "Dựng firebase/public và kiểm gói" in lí do (tiếng Việt); máy chủ giữ bản cũ.
+- Chạy tay: tab Actions → "Phát hành gói" → **Run workflow**.
+- Khoá: secret `FIREBASE_SERVICE_ACCOUNT_ARLAB_THI_NGHIEM` (tài khoản dịch vụ chỉ có quyền Firebase Hosting admin), do `firebase init hosting:github` tạo ngày 29/11. Không chép khoá này ra đâu khác.
+- Pull request (nếu có) được deploy lên kênh xem trước, link hiện trong PR, hết hạn sau 7 ngày.
+
+## Phát hành tay (máy có Firebase CLI đã đăng nhập)
 
 ```powershell
 python tools/phat_hanh_goi.py --kiem-tra    # dựng firebase/public + kiểm, chưa đẩy lên
