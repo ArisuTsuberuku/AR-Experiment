@@ -31,7 +31,7 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
 15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần A chạy `firebase init hosting:github` trong `firebase/` và báo tên secret; phần B đồng ý lệnh tạo khoá ký và chỗ cất.
 16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần C và phần không cần khoá của A/B đã xong (29/11 11:45). Còn workflow Actions (chờ secret), khoá ký + trang `/app/` + GitHub Release (chờ khoá).
-17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Đồng ý thì Claude Code gỡ gói thử `thu-phat-hanh` (đang 0.0.2) khỏi máy chủ.
+17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Gói thử `thu-phat-hanh` đã gỡ khỏi repo và máy chủ (29/11 15:55, thầy đồng ý).
 
 ## Nhật ký
 
