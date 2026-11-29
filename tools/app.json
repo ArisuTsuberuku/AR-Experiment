@@ -1,7 +1,7 @@
 {
-  "phienBan": "0.4.0",
-  "maPhienBan": 4,
-  "toiThieu": 3,
-  "url": "https://github.com/ArisuTsuberuku/AR-Experiment/releases/latest/download/ARLab.apk",
-  "ghiChu": "Tải gói từ máy chủ, dùng ngoại tuyến"
+    "phienBan":  "0.4.1",
+    "maPhienBan":  5,
+    "toiThieu":  3,
+    "url":  "https://github.com/ArisuTsuberuku/AR-Experiment/releases/latest/download/ARLab.apk",
+    "ghiChu":  "Bản ký khoá phát hành: từ bản này cập nhật đè được, không cần gỡ app"
 }
