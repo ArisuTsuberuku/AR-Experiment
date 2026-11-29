@@ -54,10 +54,10 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 ## 4. Tiêu chí đạt
 
 **Phần A**
-- [ ] Commit chỉ sửa `docs/` → workflow **không** chạy.
-- [ ] Commit tăng phiên bản gói thử → workflow xanh; `catalog.json` trên `arlab-thi-nghiem.web.app` đổi; app trên SOG06 (4G) thấy nhãn Cập nhật mà không cài lại.
-- [ ] Commit gói cố ý sai (thiếu `version`) → workflow đỏ, máy chủ giữ bản cũ.
-- [ ] Test của `phat_hanh_goi.py` đạt hết (10/10 trên PC, 29/11); secret không xuất hiện trong log Actions.
+- [x] Commit chỉ sửa `docs/` → workflow **không** chạy.
+- [x] Commit tăng phiên bản gói thử → workflow xanh; `catalog.json` trên `arlab-thi-nghiem.web.app` đổi; app trên SOG06 (4G) thấy nhãn Cập nhật mà không cài lại. (Workflow xanh và catalog đổi: thử bằng commit workflow/script; nhãn Cập nhật: thử qua deploy tay 15:35.)
+- [x] Commit gói cố ý sai (thiếu `version`) → workflow đỏ, máy chủ giữ bản cũ.
+- [x] Test của `phat_hanh_goi.py` đạt hết (10/10 trên PC và trên Actions); secret không xuất hiện trong log Actions.
 
 **Phần B**
 - [ ] `apksigner verify --print-certs` cho thấy chứng chỉ không phải `CN=Android Debug`; ghi vân tay SHA-256 vào mục 6.
@@ -78,7 +78,8 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 
 ## 6. Kết quả (agent nhận ghi)
 
-- Tên GitHub secret: chưa có (thầy chưa chạy `firebase init hosting:github`).
+- Tên GitHub secret: `FIREBASE_SERVICE_ACCOUNT_ARLAB_THI_NGHIEM` (thầy chạy `firebase init hosting:github` 29/11 15:58; tài khoản dịch vụ `github-action-1458631144`, quyền Firebase Hosting admin).
+- Phần A xong (29/11 16:10): `.github/workflows/phat-hanh.yml`, `firebase-hosting-pull-request.yml` (sửa: dựng gói, `entryPoint: firebase`, hết hạn 7 ngày). Lần chạy: xanh 46245162706, đỏ có chủ đích 46245321091, xanh 46245366417. Sửa `updatedAt` theo giờ Việt Nam. Thầy có thể thu hồi quyền ứng dụng OAuth "Firebase CLI" ở github.com/settings/connections/applications (CLI nhắc); secret vẫn dùng được.
 - Đã làm (Claude Code, 29/11, thầy bảo "làm nốt"):
   - **C (đủ):**
     - Tab Đã tải: "Tải tất cả (x MB)" hiện tiến trình từng gói, "Xoá bộ nhớ đệm" có hỏi lại, "Gửi nhật ký".

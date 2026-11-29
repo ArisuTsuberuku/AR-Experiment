@@ -6,7 +6,7 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 | Agent | Việc | Thư mục đang ghi | Từ |
 |---|---|---|---|
-| Claude Code | Phiếu 07 phần A: workflow tự phát hành | `.github/`, `firebase/` | 29/11 16:05 |
+| — | — | — | — |
 
 ## Tiếp
 
@@ -29,11 +29,23 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Bật chế độ máy bay: dòng "Không kết nối được máy chủ — đang dùng bản lưu trong máy", mở được các gói đã tải.
     - Màn AR → **Thông tin**: dòng cuối có phiên bản app, nguồn danh mục, thời điểm cập nhật.
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
-15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần A chạy `firebase init hosting:github` trong `firebase/` và báo tên secret; phần B đồng ý lệnh tạo khoá ký và chỗ cất.
-16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần C và phần không cần khoá của A/B đã xong (29/11 11:45). Còn workflow Actions (chờ secret), khoá ký + trang `/app/` + GitHub Release (chờ khoá).
+15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần B đồng ý lệnh tạo khoá ký và chỗ cất, tự nhập mật khẩu. (Phần A xong 29/11 16:10.)
+16. **Claude Code:** phiếu vận hành không phụ thuộc PC: A và C xong. Còn phần B: khoá ký + trang `/app/` + `phat_hanh_app.ps1` + GitHub Release (chờ khoá).
 17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Gói thử `thu-phat-hanh` đã gỡ khỏi repo và máy chủ (29/11 15:55, thầy đồng ý).
 
 ## Nhật ký
+
+### 2026-11-29 (16:10) — Tự phát hành gói bằng GitHub Actions (Claude Code)
+
+Thầy chạy `firebase init hosting:github` trong `firebase/`: secret `FIREBASE_SERVICE_ACCOUNT_ARLAB_THI_NGHIEM` (tài khoản dịch vụ chỉ có quyền Hosting admin).
+
+- `.github/workflows/phat-hanh.yml`: push `main` có đổi `experiments/**`, `tools/phat_hanh_goi.py`, `tools/video-5-goc/**`, `tools/app.json`, `firebase/firebase.json` (hoặc bấm Run workflow) → test → `--kiem-tra` → deploy live. Có `concurrency` để hai lần push không deploy chồng nhau.
+- `firebase-hosting-pull-request.yml` (CLI sinh): giữ, thêm bước dựng gói, `entryPoint: firebase`, xem trước hết hạn 7 ngày. Bỏ thay đổi định dạng CLI ghi vào `firebase.json` (nội dung y hệt).
+- Sửa: `updatedAt` của danh mục ghi theo giờ máy, trên Actions thành giờ UTC (app hiện "cập nhật 08:59" thay vì 15:59). Nay luôn ghi giờ Việt Nam.
+- Kiểm theo tiêu chí phần A: lần chạy đầu xanh, `catalog.json` đổi; gói cố ý thiếu `version` → đỏ, in "LỖI thu-loi: thiếu trường version", máy chủ giữ nguyên (so md5 trước/sau), gỡ gói sai → xanh; commit này chỉ sửa tài liệu → không chạy. Log Actions không có khoá.
+- Gói thử `thu-phat-hanh` đã gỡ (thầy đồng ý), máy chủ còn 3 gói.
+
+Chưa thử: app trên SOG06 thấy "Bản cập nhật" qua đường Actions (đã thử qua deploy tay lúc 15:35; gói thử đã gỡ).
 
 ### 2026-11-29 (15:45) — Thử APK 0.4.0 trên SOG06 qua adb (Claude Code)
 
