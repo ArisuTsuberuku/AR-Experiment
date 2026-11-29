@@ -6,7 +6,7 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 | Agent | Việc | Thư mục đang ghi | Từ |
 |---|---|---|---|
-| Claude Code | Phiếu 07 phần B: khoá ký, trang /app/, phát hành app | `tools/`, `firebase/`, `unity/` | 29/11 16:20 |
+| — | — | — | — |
 
 ## Tiếp
 
@@ -29,11 +29,23 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Bật chế độ máy bay: dòng "Không kết nối được máy chủ — đang dùng bản lưu trong máy", mở được các gói đã tải.
     - Màn AR → **Thông tin**: dòng cuối có phiên bản app, nguồn danh mục, thời điểm cập nhật.
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
-15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần B đồng ý lệnh tạo khoá ký và chỗ cất, tự nhập mật khẩu. (Phần A xong 29/11 16:10.)
-16. **Claude Code:** phiếu vận hành không phụ thuộc PC: A và C xong. Còn phần B: khoá ký + trang `/app/` + `phat_hanh_app.ps1` + GitHub Release (chờ khoá).
+15. **Thầy ⏸:** cất bản sao thứ 2 của `D:\Khoa-ky\AR-Lab\arlab-release.jks` (USB / trình quản lí mật khẩu) và lưu mật khẩu; đồng ý tạo GitHub Release `app-v0.4.1` (công khai) và gỡ bản 0.4.0 ký debug trên SOG06 để cài 0.4.1.
+16. **Claude Code:** phiếu vận hành không phụ thuộc PC: A, C xong; B xong trừ bước phát hành thật (`tools/phat_hanh_app.ps1 -GhiChu ...` khi thầy đồng ý), rồi kiểm tiêu chí B: dải "Có bản mới" trên app 0.4.0, cài đè bản build lần 2.
 17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Gói thử `thu-phat-hanh` đã gỡ khỏi repo và máy chủ (29/11 15:55, thầy đồng ý).
 
 ## Nhật ký
+
+### 2026-11-29 (16:45) — Khoá ký phát hành, bản 0.4.1, trang /app/ (Claude Code)
+
+Phiếu 07 phần B, thầy: "Tạo khoá ngay".
+
+- Khoá `D:\Khoa-ky\AR-Lab\arlab-release.jks` (PKCS12, alias `arlab`, RSA 4096, 10 000 ngày). Không để OneDrive vì quy tắc chung của thầy cấm đưa khoá vào OneDrive. Vân tay SHA-256 `c81c635e…6e49d2` (đủ trong `unity/README.md`).
+- Ô hỏi mật khẩu của `keytool` không nhận phím trong Terminal của app: thầy đặt mật khẩu bằng `tools/dat_mat_khau_ky.ps1` (biến môi trường tài khoản Windows), `tools/tao_khoa_ky.ps1` đọc biến đó, không ai thấy mật khẩu. Build đọc thêm biến của tài khoản Windows nên không cần mở lại Unity.
+- App 0.4.1 (mã 5), build ký khoá phát hành: `apksigner` Verifies (v2), chứng chỉ `CN=AR Lab…`; ARCore `required`, minSdk 26; 34,1 MB.
+- Trang `https://arlab-thi-nghiem.web.app/app/` (nguồn `firebase/app/`, không lưu đệm): nút tải, QR tới `releases/latest/download/ARLab.apk` (đã giải mã lại đúng), 3 bước cài, lưu ý gỡ bản thử. `tools/app.json` trỏ link đó.
+- `tools/phat_hanh_app.ps1`: build → từ chối nếu ký debug / sai phiên bản → `gh release create app-v<bản>` → sửa `tools/app.json`. Chạy thử `-KhongPhatHanh` đạt.
+
+Chưa làm (⏸ thầy): tạo Release công khai (link trên trang /app/ còn 404 tới khi có Release); cài 0.4.1 lên SOG06 phải gỡ bản 0.4.0 ký debug trước.
 
 ### 2026-11-29 (16:10) — Tự phát hành gói bằng GitHub Actions (Claude Code)
 
