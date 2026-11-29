@@ -1,0 +1,277 @@
+<!doctype html>
+<!--
+  Trang phát 5 video đồng bộ (Trước · Trái · Phải · Sau · Trên) cho app AR Lab.
+  Tham số:
+    ?v=id1,id2,id3,id4,id5   5 mã YouTube theo thứ tự truoc,trai,phai,sau,tren (ô trống để rỗng: ?v=id1,,,id4,)
+    ?tep=url1,...,url5       5 tệp video thay cho YouTube (để thử; máy chủ phải hỗ trợ HTTP Range)
+    &nhung=1                 nhúng trong app: ẩn mọi nút, chỉ còn video
+    &tuchay=1                tự phát (tắt tiếng) khi nạp xong
+  API cho app (gọi qua WebView):
+    chonGoc(key)  key ∈ truoc|trai|phai|sau|tren; trả false nếu góc đó không có video
+    batDau(), tamDung()
+    baoCao()      chuỗi JSON: goc, thoiDiem (giây của 5 video), lechLonNhat10s (ms), lanChinh, lechLucDoiLonNhat (ms)
+  Báo về app (gree/unity-webview: Unity.call): "san-sang", "cham" (chạm khung video), "loi:<mã>" (lỗi trình phát YouTube).
+  Cách giữ đồng bộ: video đang hiện là đồng hồ chuẩn; 4 video ẩn vẫn chạy, cứ 0,25 s so một lần, lệch > 0,3 s thì tua đón đầu
+  theo độ trễ tua tự học. Đổi góc: video mới lệch > 0,12 s thì tua nó trước, video cũ vẫn chạy tới khi video mới khớp (tối đa 3 s).
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Lab — 5 góc</title>
+<style>
+  :root { --nen: #0E1116; --the: #171C24; --chu: #F2F4F7; --phu: #9AA4B2; --nhan: #F5A524; }
+  html, body { margin: 0; height: 100%; background: var(--nen); color: var(--chu); font: 14px system-ui, sans-serif; }
+  body.nhung { background: transparent; overflow: hidden; }
+  #khung { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  body.nhung #khung { position: fixed; inset: 0; width: auto; aspect-ratio: auto; }
+  .tp { position: absolute; inset: 0; opacity: 0; pointer-events: none; }   /* không dùng display:none: video ẩn phải chạy tiếp */
+  .tp.hien { opacity: 1; z-index: 1; }
+  .tp iframe, .tp video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+  #phu { position: absolute; inset: 0; z-index: 2; }                       /* chặn chạm vào trình phát; chạm = báo app */
+  #dieuKhien { padding: 12px; }
+  body.nhung #dieuKhien { display: none; }
+  button { margin: 4px 4px 4px 0; padding: 8px 12px; border-radius: 14px; border: 1px solid #333; background: var(--the); color: var(--chu); font: inherit; }
+  button.chon { background: var(--nhan); color: #1A1204; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td, th { padding: 4px 10px; border-bottom: 1px solid #222; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  #trangThai { color: var(--phu); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="khung"><div id="phu"></div></div>
+<div id="dieuKhien">
+  <div id="nutGoc"></div>
+  <button id="nutBatDau">Bắt đầu</button><button id="nutDung">Tạm dừng</button>
+  <div id="trangThai">Đang nạp…</div>
+  <table><thead><tr><th>Góc</th><th>Thời điểm (s)</th><th>Lệch (ms)</th><th>Lần chỉnh</th></tr></thead><tbody id="bang"></tbody></table>
+</div>
+<script>
+'use strict';
+const KEYS = ['truoc', 'trai', 'phai', 'sau', 'tren'];
+const TEN = { truoc: 'Trước', trai: 'Trái', phai: 'Phải', sau: 'Sau', tren: 'Trên' };
+const NGUONG_TUA = 0.3, NGUONG_DOI = 0.12, CHU_KY = 250, CHO_TOI_DA = 3000;
+
+const q = new URLSearchParams(window.THAM_SO || location.search);   // app nạp bằng LoadHTML thì đặt THAM_SO
+const nhung = q.get('nhung') === '1', tuChay = q.get('tuchay') === '1';
+const tach = s => (s || '').split(',').map(x => x.trim());
+const ma = tach(q.get('v')), tep = tach(q.get('tep'));
+if (nhung) document.body.classList.add('nhung');
+
+function baoApp(tin) {
+  try { if (window.Unity && Unity.call) Unity.call(tin); } catch (e) {}
+}
+
+// ---------------------------------------------------------------- Trình phát: cùng một giao diện cho YouTube và tệp
+function tpTep(o, url) {
+  const v = document.createElement('video');
+  Object.assign(v, { src: url, muted: true, loop: true, playsInline: true, preload: 'auto' });
+  o.appendChild(v);
+  const tp = {
+    sanSang: false,
+    thoiLuong: () => v.duration || 0,
+    t: () => v.currentTime,
+    tua: s => { v.currentTime = s; },
+    dangTua: () => v.seeking || v.readyState < 3,
+    biDung: () => v.paused,
+    phat: () => v.play().catch(() => {}),
+    dung: () => v.pause(),
+  };
+  v.addEventListener('loadedmetadata', () => { tp.sanSang = true; kiemSanSang(); });
+  return tp;
+}
+
+function tpYouTube(o, id, key) {
+  const d = document.createElement('div');
+  o.appendChild(d);
+  const tp = { sanSang: false, thoiLuong: () => 0, t: () => 0, tua: () => {}, dangTua: () => true, biDung: () => false, phat: () => {}, dung: () => {} };
+  const tao = () => {
+    const p = new YT.Player(d, {
+      videoId: id,
+      playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+      events: {
+        onReady: () => {
+          p.mute();
+          Object.assign(tp, {
+            sanSang: true,
+            thoiLuong: () => p.getDuration() || 0,
+            t: () => p.getCurrentTime() || 0,
+            tua: s => p.seekTo(s, true),
+            dangTua: () => p.getPlayerState() === YT.PlayerState.BUFFERING,
+            biDung: () => [YT.PlayerState.PAUSED, YT.PlayerState.CUED, -1].includes(p.getPlayerState()),
+            phat: () => p.playVideo(),
+            dung: () => p.pauseVideo(),
+          });
+          kiemSanSang();
+        },
+        onStateChange: e => { if (e.data === YT.PlayerState.ENDED && dangPhat) { p.seekTo(0, true); p.playVideo(); } },
+        onError: e => { trangThai(`Lỗi trình phát ${TEN[key]}: ${e.data}`); baoApp('loi:' + e.data); },
+      },
+    });
+  };
+  if (window.YT && YT.Player) tao(); else choYT.push(tao);
+  return tp;
+}
+
+const choYT = [];
+window.onYouTubeIframeAPIReady = () => choYT.splice(0).forEach(f => f());
+
+// ---------------------------------------------------------------- Dựng 5 trình phát
+const tps = {};
+const dungYouTube = tep.every(x => !x);
+KEYS.forEach((k, i) => {
+  const nguon = dungYouTube ? ma[i] : tep[i];
+  if (!nguon) return;
+  const o = document.createElement('div');
+  o.className = 'tp';
+  document.getElementById('khung').appendChild(o);
+  tps[k] = { o, tp: dungYouTube ? tpYouTube(o, nguon, k) : tpTep(o, nguon), lanChinh: 0, lech: 0, tuaLuc: 0 };
+});
+if (dungYouTube && Object.keys(tps).length) {
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+
+let goc = KEYS.find(k => tps[k]) || null;   // góc đang hiện = đồng hồ chuẩn
+let dangPhat = false, treTua = 0.05;          // độ trễ tua tự học (s)
+let lechLucDoiLonNhat = 0, soLanPhatLai = 0;
+const lichSuLech = [];                         // [thời điểm ms, lệch ms] của các video ẩn, giữ 10 s
+
+function hien(k) {
+  for (const x of KEYS) if (tps[x]) tps[x].o.classList.toggle('hien', x === k);
+  document.querySelectorAll('#nutGoc button').forEach(b => b.classList.toggle('chon', b.dataset.k === k));
+}
+if (goc) hien(goc);
+
+function trangThai(s) { document.getElementById('trangThai').textContent = s; }
+
+function kiemSanSang() {
+  const ds = Object.values(tps);
+  if (!ds.every(x => x.tp.sanSang)) return;
+  trangThai(`Sẵn sàng: ${ds.length} video`);
+  baoApp('san-sang');
+  if (tuChay) batDau();
+}
+
+// lệch của b so với a (giây), tính cả lúc một video đã quay vòng về 0
+function lech(a, b) {
+  let d = b.t() - a.t();
+  const T = a.thoiLuong();
+  if (T > 0) { if (d > T / 2) d -= T; else if (d < -T / 2) d += T; }
+  return d;
+}
+
+function tuaDonDau(x, chuan) {
+  const T = chuan.tp.thoiLuong();
+  let dich = chuan.tp.t() + treTua;
+  if (T > 0) dich %= T;
+  x.tp.tua(dich);
+  x.tuaLuc = performance.now();
+  x.lanChinh++;
+  x.choHoc = true;
+}
+
+// ---------------------------------------------------------------- Vòng giữ đồng bộ
+setInterval(() => {
+  if (!dangPhat || !goc) return;
+  const chuan = tps[goc];
+  const bayGio = performance.now();
+  // trình duyệt / WebView có thể tự dừng video (trang bị ẩn, tiết kiệm pin): đang phát thì cho chạy lại
+  for (const k of KEYS) if (tps[k] && tps[k].tp.sanSang && tps[k].tp.biDung()) { tps[k].tp.phat(); soLanPhatLai++; }
+  for (const k of KEYS) {
+    const x = tps[k];
+    if (!x || k === goc || !x.tp.sanSang || x.tp.dangTua()) continue;
+    const d = lech(chuan.tp, x.tp);
+    x.lech = d;
+    // học độ trễ tua từ lệch còn lại sau lần tua trước; chỉ khi cả hai video đang chạy (video bị dừng làm sai số học)
+    if (x.choHoc && bayGio - x.tuaLuc > 600 && !x.tp.biDung() && !chuan.tp.biDung()) {
+      if (Math.abs(d) < 1) treTua = Math.min(0.4, Math.max(0, treTua - d * 0.5));
+      x.choHoc = false;
+    }
+    if (bayGio - x.tuaLuc > 600) lichSuLech.push([bayGio, Math.abs(d) * 1000]);
+    if (Math.abs(d) > NGUONG_TUA && bayGio - x.tuaLuc > 600) tuaDonDau(x, chuan);
+  }
+  while (lichSuLech.length && bayGio - lichSuLech[0][0] > 10000) lichSuLech.shift();
+  if (!nhung) veBang();
+}, CHU_KY);
+
+let luotDoi = 0;
+window.chonGoc = function (key) {
+  if (!tps[key]) return false;
+  if (key === goc) return true;
+  const luot = ++luotDoi;
+  const cu = tps[goc], moi = tps[key], batDauCho = performance.now();
+  if (!dangPhat || !cu) { goc = key; hien(key); return true; }
+  if (Math.abs(lech(cu.tp, moi.tp)) > NGUONG_DOI) tuaDonDau(moi, cu);
+  const thu = () => {
+    if (luot !== luotDoi) return;                 // đã có lệnh đổi mới hơn
+    // thời điểm đọc được ngay sau lệnh tua là đích tua, chưa phải hình đang hiện: chờ tua xong rồi mới so
+    const d = Math.abs(lech(cu.tp, moi.tp));
+    const daKhop = !moi.tp.dangTua() && performance.now() - moi.tuaLuc > 100 && d <= NGUONG_DOI;
+    if (daKhop || performance.now() - batDauCho > CHO_TOI_DA) {
+      lechLucDoiLonNhat = Math.max(lechLucDoiLonNhat, d * 1000);
+      goc = key;
+      hien(key);
+      return;
+    }
+    setTimeout(thu, 40);
+  };
+  thu();
+  return true;
+};
+
+window.batDau = function () {
+  dangPhat = true;
+  const chuan = goc && tps[goc];
+  for (const k of KEYS) if (tps[k]) { if (chuan && k !== goc) tps[k].tp.tua(chuan.tp.t()); tps[k].tp.phat(); }
+};
+
+window.tamDung = function () {
+  dangPhat = false;
+  for (const k of KEYS) if (tps[k]) tps[k].tp.dung();
+};
+
+window.baoCao = function () {
+  const thoiDiem = {};
+  for (const k of KEYS) if (tps[k]) thoiDiem[k] = +tps[k].tp.t().toFixed(3);
+  return JSON.stringify({
+    goc,
+    thoiDiem,
+    lechLonNhat10s: Math.round(lichSuLech.reduce((m, x) => Math.max(m, x[1]), 0)),
+    lanChinh: Object.fromEntries(KEYS.filter(k => tps[k]).map(k => [k, tps[k].lanChinh])),
+    lechLucDoiLonNhat: Math.round(lechLucDoiLonNhat),
+    treTuaMs: Math.round(treTua * 1000),
+    soLanPhatLai,
+  });
+};
+
+// ---------------------------------------------------------------- Giao diện thử (ẩn khi nhúng)
+document.getElementById('phu').addEventListener('click', () => baoApp('cham'));
+if (!nhung) {
+  const nut = document.getElementById('nutGoc');
+  for (const k of KEYS) {
+    const b = document.createElement('button');
+    b.textContent = TEN[k] + (tps[k] ? '' : ' (trống)');
+    b.dataset.k = k;
+    b.disabled = !tps[k];
+    b.onclick = () => chonGoc(k);
+    nut.appendChild(b);
+  }
+  document.getElementById('nutBatDau').onclick = batDau;
+  document.getElementById('nutDung').onclick = tamDung;
+  if (goc) hien(goc);
+  if (!Object.keys(tps).length) trangThai('Chưa có video: thêm ?v=<5 mã YouTube> hoặc ?tep=<5 tệp>');
+}
+
+function veBang() {
+  document.getElementById('bang').innerHTML = KEYS.filter(k => tps[k]).map(k => {
+    const x = tps[k];
+    return `<tr><td>${TEN[k]}${k === goc ? ' ●' : ''}</td><td>${x.tp.t().toFixed(2)}</td>` +
+           `<td>${k === goc ? '—' : Math.round(x.lech * 1000)}</td><td>${x.lanChinh}</td></tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>

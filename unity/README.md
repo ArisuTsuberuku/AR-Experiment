@@ -6,7 +6,7 @@ Dự án: `unity/ARLab`. Chỉ mở từ `D:\Dev\AR-Experiment\unity\ARLab` (đ�
 |---|---|
 | Unity | 6000.6.9f1 (Unity 6.6), cài ở `D:\Unity`; nâng lên 6.7 LTS khi phát hành |
 | Render pipeline | URP (mẫu `urp-blank`); renderer `Assets/Settings/Mobile_Renderer.asset` và `PC_Renderer.asset` đã có `ARBackgroundRendererFeature`. `ARLabSetup` bật Opaque Texture (kính khúc xạ), khoảng cách bóng 3 m, bóng mềm, nhận bóng cho vật trong suốt |
-| Gói | AR Foundation 6.6.2, Google ARCore XR Plugin 6.6.2, glTFast 6.21.0, Input System 1.20.1 |
+| Gói | AR Foundation 6.6.2, Google ARCore XR Plugin 6.6.2, glTFast 6.21.0, Input System 1.20.1, unity-webview (gree, bản `package-nofragment`, ghim commit `950cfba`) |
 | Android | `vn.arexperiment.arlab`, API tối thiểu 26, IL2CPP ARM64, OpenGL ES 3, màn hình dọc |
 | Cảnh | `Assets/Scenes/ARLab.unity` (do `ARLabSetup` dựng lại): đèn, Camera Xem3D, MoHinh, Giao dien (UIDocument). Mở app **không** nạp XR |
 
@@ -23,9 +23,21 @@ Dự án: `unity/ARLab`. Chỉ mở từ `D:\Dev\AR-Experiment\unity\ARLab` (đ�
 | `Assets/Scripts/ThauKinhKhucXa.cs` + `Assets/Shaders/KinhKhucXa.shader` | Kính thấu kính mỏng: nhìn qua kính thấy nền phóng / lật theo f (đọc từ `extras` của nút `ThauKinh` trong GLB) |
 | `Assets/Shaders/BongDo.shader` | Mặt phẳng trong suốt dưới mô hình chỉ hiện bóng đổ |
 | `Assets/Scripts/ChupAnh.cs` | Lưu ảnh chụp vào Thư viện ảnh (Android 10+: MediaStore; 8–9: xin quyền ghi bộ nhớ) |
+| `Assets/Scripts/GocNhin.cs` | Hàm thuần: vị trí camera so với mô hình → góc nhìn `truoc / trai / phai / sau / tren` + độ (vùng đệm 10°) |
+| `Assets/Shaders/ChuPhang.shader` | Màu phẳng có che khuất cho vòng phương hướng và chữ nằm trên mặt bàn |
+| `Assets/Scripts/LinkYouTube.cs`, `KhoVideo5Goc.cs` | Tách mã YouTube từ link; lưu 5 mã theo thí nghiệm (PlayerPrefs), chuỗi cấu hình `ARLAB-V5`, chọn góc thay thế |
+| `Assets/Scripts/LopVideo.cs` | Lớp video 5 góc: WebView chạy `phat5goc.html`, gọi `chonGoc` khi góc nhìn đổi |
+| `Assets/UI/ManHinhVideo5Goc.cs` | Màn nhập 5 link YouTube |
 | `Assets/Editor/ARLabSetup.cs` | Thiết lập Player, gán ARCore, gắn nền camera AR vào URP, chép gói thí nghiệm, giữ biến thể shader glTFast, dựng cảnh, build APK, tự kiểm tra. Có menu **AR Lab** khi mở Editor |
 
-Thư mục sinh ra, không vào git (xem `unity/ARLab/.gitignore`): `Assets/StreamingAssets/experiments/` (bản chép các gói + `catalog.json`), `Assets/Models/<mã>/scene.glb` và `Assets/Resources/BienTheShader/` (vật liệu mẫu để bản build giữ shader của glTFast).
+Thư mục sinh ra, không vào git (xem `unity/ARLab/.gitignore`): `Assets/StreamingAssets/experiments/` (bản chép các gói + `catalog.json`), `Assets/Models/<mã>/scene.glb` và `Assets/Resources/BienTheShader/` (vật liệu mẫu để bản build giữ shader của glTFast), `Assets/Resources/phat5goc.html` và `cau-hinh-video.json` (chép từ `tools/video-5-goc/`; đặt nơi để trang phát bằng `urlTrang` trong tệp gốc).
+
+## Phụ thuộc bên ngoài và giấy phép
+
+| Gói | Nguồn | Giấy phép |
+|---|---|---|
+| unity-webview | `https://github.com/gree/unity-webview` (UPM, `dist/package-nofragment`) | zlib — dùng, sửa, phát hành tự do; không được ghi sai tác giả, giữ thông báo giấy phép trong mã nguồn |
+| Be Vietnam Pro | Google Fonts | SIL Open Font License 1.1 |
 
 ## Build APK từ dòng lệnh
 
@@ -49,6 +61,8 @@ XR nạp theo yêu cầu (`Assets/Scripts/PhienAR.cs`): "Initialize XR on Startu
 
 ## Thử trong Editor
 
+Tự kiểm bằng dòng lệnh (`Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.<tên> -logFile work/logs/...`): `KiemTra` (nạp gói), `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` (ảnh vào `work/logs/`). Test EditMode: `unity test unity/ARLab --mode EditMode`.
+
 Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng cảnh** (để chép gói vào `StreamingAssets`), mở `Assets/Scenes/ARLab.unity`, bấm Play. Đặt cửa sổ Game theo khổ dọc (ví dụ 390 × 844). Kéo chuột để xoay, lăn chuột để phóng to; phím Esc thay nút Back.
 
 ## Cài lên điện thoại
@@ -59,9 +73,10 @@ Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng c�
 
 Không có cáp: chép `ARLab.apk` sang điện thoại (Zalo, Drive…) rồi mở để cài, cho phép "cài ứng dụng không rõ nguồn".
 
-## Giới hạn của bản 0.2.0
+## Giới hạn của bản 0.3.0
 
 - Gói thí nghiệm đóng sẵn trong APK (`StreamingAssets`). Tải gói từ Firebase (không cài lại app) là việc của GĐ 5.
 - Kính khúc xạ dùng một khoảng cách nền cho cả mặt kính: đo bằng raycast tới mặt phẳng AR phía sau kính, không có thì giả định 1,5 m. Không làm nhoè, không tán sắc, chưa có lớp phủ tia sáng.
+- Video 5 góc cần WebView của Android: trong Editor chỉ có khung giữ chỗ và log `ARLAB_VIDEO5 chonGoc(...)`. Chưa có nơi đặt trang https: app nạp trang bằng `LoadHTML` với `baseUrl` `https://arlab.invalid/`, YouTube có thể báo lỗi 153.
 - Kích thước mô hình là ước lượng (đường kính đáy đế 12 cm), chưa đo.
 - Thư mục sinh ra của Unity (`Library`, `Temp`, `Logs`, `UserSettings`…) và `*.csproj`, `*.slnx` không vào git.

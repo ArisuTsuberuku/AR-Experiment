@@ -65,7 +65,8 @@
 ## 6. Kết quả (agent nhận ghi)
 
 - 5 link YouTube (thầy điền): Trước … · Trái … · Phải … · Sau … · Trên …
-- Đã làm (phần A, Claude Code 29/11; phần B chưa làm):
+- Phần B (video): làm cùng phiếu v0.3b ngày 29/11, kết quả ghi ở mục 6 phiếu `2026-11-29-app-v03b-5-o-link-youtube.md`.
+- Đã làm (phần A, Claude Code 29/11):
   - A1: `Dat()` chỉ quay mặt trước về người xem ở lần đặt đầu; dời chỗ dùng lại hướng neo cũ.
   - A2: bỏ chạm-ngắn-để-dời (chạm ngắn không làm gì). Nút **Dời chỗ** hiện lại vòng ngắm, bấm "Đặt ở đây" để đặt. Nút **Xoay tay** mặc định tắt. Kéo dọc que thấu kính giữ nguyên. Thanh công cụ thành 2 hàng (7 nút).
   - A3: vòng phương hướng gồm 4 cung 72° (Trước đỏ, Trái xanh dương, Sau vàng, Phải xanh lá) và chữ nằm phẳng, đầu chữ hướng vào tâm. Bán kính = max(0,6 × bề ngang × tỉ lệ, 8 cm); bề ngang đo không tính tấm nhận bóng. Vòng xoay theo mô hình khi Xoay tay nhưng không co giãn. Nút **Chú thích** bật/tắt cả nhãn và vòng; đặt xong thì bật sẵn (thầy duyệt 29/11).

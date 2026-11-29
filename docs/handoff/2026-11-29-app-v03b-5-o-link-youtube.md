@@ -67,11 +67,11 @@ Mã hợp lệ: đúng 11 kí tự `[A-Za-z0-9_-]`. Từ chối link không ph�
 
 ## 4. Tiêu chí đạt
 
-- [ ] Test EditMode `LinkYouTube.TachMa` ≥ 12 ca, tất cả đạt; test chọn góc thay thế (3.5.5) đạt.
-- [ ] `ARLabSetup.ChupGiaoDien` chụp được màn Video 5 góc (có ô ✓, ô ✗, ô trống) và màn AR có khung video; ảnh lưu `work/logs/`.
-- [ ] Trong Editor / XR Simulation: lưu 5 mã → thoát Play Mode → vào lại vẫn còn; chép cấu hình rồi dán sang gói khác hoạt động.
-- [ ] XR Simulation: đưa camera qua 5 góc → log ghi đúng chuỗi lệnh `chonGoc` (mỗi lần đổi một lệnh), in `ARLAB_VIDEO5 OK`.
-- [ ] Build sạch; `aapt` vẫn: ARCore `required`, không có `com.google.ar.core.depth`, minSdk 26; ghi dung lượng APK; ghi giấy phép `gree/unity-webview` vào `unity/README.md`.
+- [x] Test EditMode `LinkYouTube.TachMa` ≥ 12 ca, tất cả đạt; test chọn góc thay thế (3.5.5) đạt.
+- [x] `ARLabSetup.ChupGiaoDien` chụp được màn Video 5 góc (có ô ✓, ô ✗, ô trống) và màn AR có khung video; ảnh lưu `work/logs/`.
+- [x] Trong Editor / XR Simulation: lưu 5 mã → thoát Play Mode → vào lại vẫn còn; chép cấu hình rồi dán sang gói khác hoạt động.
+- [x] XR Simulation: đưa camera qua 5 góc → log ghi đúng chuỗi lệnh `chonGoc` (mỗi lần đổi một lệnh), in `ARLAB_VIDEO5 OK`.
+- [x] Build sạch; `aapt` vẫn: ARCore `required`, không có `com.google.ar.core.depth`, minSdk 26; ghi dung lượng APK; ghi giấy phép `gree/unity-webview` vào `unity/README.md`.
 - [ ] Trên Sony SOG06 (thầy thử): dán 5 link → Lưu → Đặt vào không gian → đi vòng → video đổi theo góc, đồng hồ trên hình không nhảy về 0; Xem 3D kéo xoay cũng đổi video. Ghi `baoCao().lechLonNhat10s` và hiện tượng vào mục 6.
 - [ ] Nếu không có `URL_TRANG` và cách `LoadHTML` gặp lỗi 153: ghi rõ, app vẫn không sập (hiện thông báo "Cần đặt trang phát trên https") và hỏi thầy.
 
@@ -84,10 +84,46 @@ Mã hợp lệ: đúng 11 kí tự `[A-Za-z0-9_-]`. Từ chối link không ph�
 
 ## 6. Kết quả (agent nhận ghi)
 
-- 5 link YouTube dùng để thử:
-- URL trang / cách nạp đã dùng:
-- Đã làm:
+- 5 link YouTube dùng để thử: chưa có (thầy tải 5 video thử lên YouTube rồi điền).
+  - Video thử dựng lại bằng ffmpeg (29/11) vì gói thử ngày 27/11 không có trên máy: `work/video-5-goc-thu/AR-Lab_test-dong-bo_{1-truoc,2-trai,3-phai,4-sau,5-tren}.mp4`, mỗi tệp 30 s, 854 × 480, 30 khung/s, ~0,5 MB.
+  - Nội dung: viền màu theo góc, chữ TRƯỚC / TRÁI / PHẢI / SAU / TRÊN, đồng hồ `t = 12.50 s`, số khung, chớp đỏ ở giây 0/10/20. Chỉ là hình máy tính dựng, không có người.
+- URL trang / cách nạp đã dùng: `urlTrang` rỗng (`tools/video-5-goc/cau-hinh-video.json`), nên app nạp nội dung trang bằng `LoadHTML(html, "https://arlab.invalid/")`, tham số truyền qua `window.THAM_SO`. **Có lỗi 153 hay không: chưa biết**, chờ thử với link thật trên SOG06.
+- Đã làm (Claude Code 29/11, thầy duyệt 4 điểm ⏸: tải plugin, gặp lỗi 153 thì dừng và báo, dựng video thử, nâng phiên bản):
+  - `tools/video-5-goc/phat5goc.html` viết lại theo báo cáo 27/11 mục 2.1:
+    - API `chonGoc / batDau / tamDung / baoCao` như cũ; nhận ô trống trong `?v=`. Thêm `?tep=` để thử bằng tệp MP4.
+    - Báo về app: `san-sang`, `cham`, `loi:<mã>`.
+    - Video bị trình duyệt / WebView tự dừng thì tự phát lại. Độ trễ tua chỉ học khi video đang chạy và đã tua xong (giới hạn 0–400 ms).
+  - Plugin `gree/unity-webview` (giấy phép zlib), bản `package-nofragment`, ghim commit `950cfba`; ghi giấy phép vào `unity/README.md`.
+  - `LinkYouTube.TachMa`, `KhoVideo5Goc` (PlayerPrefs `arlab.video5.<idGoi>`, chuỗi `ARLAB-V5`, chọn góc thay thế; để sẵn chỗ đọc `referenceVideos`, chưa sửa schema).
+  - Màn "Video 5 góc": 5 hàng có chấm màu, ô nhập, nút Dán và trạng thái ✓/✗; các nút Lưu, Xoá hết, Chép cấu hình, Dán cấu hình. Dán chuỗi của gói khác thì hỏi trước. Ô đang gõ cuộn lên khi bàn phím hiện (chưa thử trên máy).
+  - Lớp video: khung nhỏ góc trên phải (46 % bề ngang, 16:9), chạm thì phóng toàn màn hình, ✕ để thu nhỏ hoặc tắt. Có 5 nút chọn tay và công tắc Tự động.
+    - Màn AR có nút **Video** (chạm để bật/tắt, giữ ≥ 0,6 s để nhập link; mờ khi chưa có link). Màn chi tiết có nút **Video 5 góc**.
+    - Màn Xem 3D chọn góc từ camera ảo, kéo xoay là đổi video. Tạm dừng khi app vào nền, AR tự tắt hoặc mở màn nhập link.
+  - Nâng phiên bản app lên 0.3.0 (mã 3).
 - File sinh ra:
+  - `tools/video-5-goc/phat5goc.html`, `tools/video-5-goc/cau-hinh-video.json`.
+  - `unity/ARLab/Assets/Scripts/{LinkYouTube,KhoVideo5Goc,LopVideo}.cs`, `Assets/UI/ManHinhVideo5Goc.cs`, `Assets/Editor/Tests/Video5GocTests.cs`.
+  - Sửa: `AppARLab.cs`, `ManHinhAR.cs`, `ARLab.uxml`, `ARLab.uss`, `ARLabSetup.cs` (thêm `KiemTraVideo5`), `Packages/manifest.json`, `unity/README.md`.
 - Kiểm tra đã chạy và kết quả:
-- Số đo trên Sony SOG06 (`lechLonNhat10s`, giật, nóng máy):
+  - Test EditMode: **34/34 đạt**, gồm 24 ca `TachMa` (12 link nhận, 12 link từ chối), chép/dán cấu hình, góc thay thế, và 8 test `GocNhin` cũ (`work/logs/20-test.xml`).
+  - `KiemTraVideo5` (XR Simulation): **`ARLAB_VIDEO5 OK`** (`work/logs/20-video5.log`).
+    - Chạy lần 2 thấy link ghi ở lần 1 "CON DU 5", tức link còn sau khi thoát Play Mode.
+    - Xem 3D xoay camera ảo 0/90/180/270° cho 4 góc khác nhau.
+    - AR đi qua Trước → Trái → Sau → Phải → Trên: lệnh `[trai, sau, phai, tren]`, đúng như mong đợi, mỗi lần đổi một lệnh, không lặp.
+    - Thiếu link Sau thì chiếu Trái, thiếu link Trên thì chiếu Trước, chip ghi "Sau — chưa có video, đang chiếu Trái".
+    - Bấm "Phải" thì giữ Phải khi đi vòng; bật lại Tự động thì theo góc nhìn.
+    - Chép cấu hình đèn sợi đốt rồi dán sang thấu kính: có hỏi ghi đè, lưu đủ 5 mã.
+  - Trang phát, kiểm bằng Edge không giao diện với 5 tệp MP4 thử:
+    - 37 lần đổi góc ngẫu nhiên: lệch lúc đổi lớn nhất 21 ms.
+    - Đổi sang video đang lệch +3 s / −2,5 s / +5 s: chờ 95–138 ms, lệch khi chuyển 41–67 ms.
+    - Kéo lùi một video ẩn 2 s: sau 1,5 s còn 69 ms.
+  - `ChupGiaoDien` đạt: `work/logs/20-chup-video5.png` (ô ✓, ô ✗, 3 ô trống), `18-chup-thau-kinh.png` (Xem 3D có khung video), `18-chup-ar-thau-kinh.png` (AR có khung video, nút Video). `KiemTraAR` và `KiemTraGocNhin` vẫn đạt.
+  - Build: `ARLAB_BUILD Succeeded`, 0 lỗi, **APK 35,7 MB**, v0.3.0 (mã 3).
+    - `aapt`: minSdk 26, ARCore `required`, không có `com.google.ar.core.depth`, không có tệp XR Simulation, `hardwareAccelerated` = true (plugin tự đặt), lớp `CWebViewPlugin` có trong dex.
+    - Đã cài lên SOG06 qua USB, app mở bình thường.
+- Số đo trên Sony SOG06 (`lechLonNhat10s`, giật, nóng máy): chưa đo, chờ có 5 link YouTube.
 - Chưa làm được / cần hỏi:
+  - Chưa phát được YouTube thật vì chưa có link. Thầy tải 5 video ở `work/video-5-goc-thu/` lên YouTube (Không công khai, cho phép nhúng), rồi dán link vào màn Video 5 góc.
+  - Nếu khung video báo lỗi 153: theo quyết định 29/11, em dừng và báo thầy chọn nơi đặt trang (GitHub Pages hoặc Firebase Hosting ⏸). Khi có URL thì chỉ cần điền `urlTrang` trong `tools/video-5-goc/cau-hinh-video.json` rồi build lại.
+  - Trong WebView, chạm vào video là phóng to (trang báo `cham`). Ở chế độ toàn màn hình, nút ✕ nằm dưới khung WebView nên vẫn bấm được.
+  - Thời gian tự tắt 2 phút không tính các lần chạm vào khung video (khung nằm ngoài vùng chạm của màn AR).

@@ -35,6 +35,7 @@ public class ManHinhAR : MonoBehaviour
     public Light den;
     public Shader shaderChu;   // ARLab/ChuPhang
     public Font phongChu;      // chữ nằm phẳng trên vòng phương hướng
+    public LopVideo lopVideo;  // video 5 góc chọn theo góc nhìn
 
     public event Action DaDong;
     public bool DangMo => man != null && !man.ClassListContains("an");
@@ -43,7 +44,8 @@ public class ManHinhAR : MonoBehaviour
 
     VisualElement goc, man, vungCham, lopNhan, theHuongDan, lopTamDung, thanhCongCu, bangDuoi;
     Label chip, chipGoc, huongDan, tieuDeBang, noiDungBang;
-    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay;
+    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay, nutVideo;
+    float tNhanVideo;
 
     GoiThiNghiem goi;
     Transform moHinh, gocCu, pivot, cumThauKinh, tamQuang, vongHuong;
@@ -100,6 +102,10 @@ public class ManHinhAR : MonoBehaviour
         nutDat.clicked += () => { if (choDat.HasValue) Dat(choDat.Value); };
         goc.Q<Button>("nutDoiCho").clicked += BatDauDoiCho;
         nutXoayTay.clicked += () => DatXoayTay(!xoayTay);
+        // nút Video: chạm = bật/tắt khung video; giữ ≥ 0,6 s = mở màn nhập 5 link
+        nutVideo = goc.Q<Button>("nutVideo");
+        nutVideo.RegisterCallback<PointerDownEvent>(_ => tNhanVideo = Time.unscaledTime, TrickleDown.TrickleDown);
+        nutVideo.clicked += () => { if (Time.unscaledTime - tNhanVideo >= 0.6f) lopVideo.YeuCauNhapLink(); else lopVideo.BatTat(); };
         goc.Q<Button>("nutDongAR").clicked += Dong;
         goc.Q<Button>("nutBatLai").clicked += () => StartCoroutine(BatAR());
         goc.Q<Button>("nutTiLe").clicked += () => DatTiLe(1f);
@@ -134,12 +140,14 @@ public class ManHinhAR : MonoBehaviour
         doNang = 0f;
         nutTachRoi.SetEnabled(cumThauKinh != null);   // đèn sợi đốt chỉ có 1 cụm
         man.RemoveFromClassList("an");
+        lopVideo.LayGocNhin = () => neo != null ? gocDangGiu : null;
         StartCoroutine(BatAR());
     }
 
     public void Dong()
     {
         TatAR();
+        lopVideo.TamDung(false);
         man.AddToClassList("an");
         DaDong?.Invoke();
     }
@@ -153,6 +161,7 @@ public class ManHinhAR : MonoBehaviour
     // ------------------------------------------------------------------ Bật / tắt AR
     IEnumerator BatAR()
     {
+        lopVideo.TamDung(false);
         lopTamDung.AddToClassList("an");
         thanhCongCu.AddToClassList("an");
         bangDuoi.AddToClassList("an");
@@ -187,6 +196,7 @@ public class ManHinhAR : MonoBehaviour
     void TamDung()
     {
         TatAR();
+        lopVideo.TamDung(true);
         theHuongDan.AddToClassList("an");
         thanhCongCu.AddToClassList("an");
         bangDuoi.AddToClassList("an");
@@ -253,6 +263,7 @@ public class ManHinhAR : MonoBehaviour
             return;
         }
 
+        nutVideo.EnableInClassList("nut-cong-cu--mo", !lopVideo.CoVideo);
         if (neo != null)
         {
             // vòng phương hướng xoay theo mô hình (Xoay tay) nhưng không co giãn theo tỉ lệ

@@ -16,6 +16,8 @@ public class AppARLab : MonoBehaviour
     public XemMoHinh3D xem3D;
     public Transform gocMoHinh;
     public ManHinhAR manAR;
+    public LopVideo lopVideo;
+    public ManHinhVideo5Goc manVideo5;
     public Shader shaderKinh;        // ARLab/KinhKhucXa
     public Material vatLieuBong;     // ARLab/BongDo
 
@@ -37,6 +39,8 @@ public class AppARLab : MonoBehaviour
     Button nutAR;
     float chieuCao;
     int luotNap;
+    Vector3 tamMoHinh;   // tâm hộp bao mô hình ở màn Xem 3D
+    string gocXem3D;
 
     async void Start()
     {
@@ -77,7 +81,12 @@ public class AppARLab : MonoBehaviour
         {
             manChiTiet.RemoveFromClassList("an");
             xem3D.Hien(true);
+            lopVideo.LayGocNhin = GocXem3D;
         };
+        lopVideo.Gan(r);
+        manVideo5.Gan(r);
+        lopVideo.CanNhapLink += MoNhapLink;
+        r.Q<Button>("nutVideo5").clicked += MoNhapLink;
 
         xem3D.GanKhung(r.Q("khung3D"));
         VeManThuVien();
@@ -100,7 +109,8 @@ public class AppARLab : MonoBehaviour
     {
         // Nút Back của Android = phím Escape trong Input System
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
-        if (manAR.DangMo) manAR.Dong();
+        if (manVideo5.DangMo) manVideo5.Dong();
+        else if (manAR.DangMo) manAR.Dong();
         else if (dangXem != null) VeManThuVien();
         else Application.Quit();
     }
@@ -110,6 +120,7 @@ public class AppARLab : MonoBehaviour
     {
         dangXem = null;
         luotNap++;
+        lopVideo.Dong();
         BoMoHinh();
         manChiTiet.AddToClassList("an");
         manThuVien.RemoveFromClassList("an");
@@ -199,6 +210,9 @@ public class AppARLab : MonoBehaviour
         BoMoHinh();
         nutAR.SetEnabled(false);
         xem3D.Hien(true);
+        gocXem3D = null;
+        lopVideo.LayGocNhin = GocXem3D;
+        lopVideo.Mo(g);
 
         int luot = ++luotNap;
         var hop = new GameObject(g.id).transform;
@@ -217,6 +231,7 @@ public class AppARLab : MonoBehaviour
             nutAR.SetEnabled(true);
             var b = KhoGoi.HopBao(hop);
             chieuCao = b.size.y;
+            tamMoHinh = b.center;
             ThauKinhKhucXa.Gan(hop, shaderKinh, g.thauKinh);
             TaoMatBong(hop, b);
             xem3D.NhinVao(b);
@@ -228,6 +243,28 @@ public class AppARLab : MonoBehaviour
             if (luot == luotNap) dangNap.text = "Không nạp được mô hình. " + e.Message;
             Debug.LogError("ARLAB mo hinh " + g.id + ": " + e);
         }
+    }
+
+    // Góc nhìn ở màn Xem 3D: vị trí camera ảo so với tâm mô hình (kéo xoay là đổi video).
+    string GocXem3D()
+    {
+        if (hopMoHinh == null || manAR.DangMo) return null;
+        Vector3 v = Quaternion.Inverse(hopMoHinh.rotation) * (xem3D.transform.position - tamMoHinh);
+        gocXem3D = GocNhin.Tinh(v, 0f, gocXem3D).key;
+        return gocXem3D;
+    }
+
+    // Màn nhập 5 link (nút "Video 5 góc", giữ nút Video ở màn AR, hoặc bấm Video khi chưa có link).
+    void MoNhapLink()
+    {
+        var g = dangXem;
+        if (g == null) return;
+        lopVideo.TamDung(true);
+        manVideo5.Mo(g, () =>
+        {
+            lopVideo.TamDung(false);
+            if (dangXem == g) lopVideo.Mo(g);   // nạp lại link vừa lưu
+        });
     }
 
     // Camera của máy chỉ bật từ đây (PhienAR nạp XR khi vào màn AR).

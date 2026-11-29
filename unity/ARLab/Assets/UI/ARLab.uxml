@@ -37,6 +37,7 @@
         </ui:VisualElement>
         <ui:ScrollView name="noiDungTab" class="noi-dung-tab" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
         <ui:Button name="nutAR" text="Đặt vào không gian (AR)" class="nut-chinh" />
+        <ui:Button name="nutVideo5" text="Video 5 góc" class="nut-phu nut-video5" />
         <ui:Label name="ghiChuAR" text="Camera chỉ bật khi bạn bấm nút này" class="ghi-chu" />
       </ui:VisualElement>
     </ui:VisualElement>
@@ -78,9 +79,42 @@
           <ui:Button name="nutChuThich" text="Chú thích" class="nut-cong-cu" />
           <ui:Button name="nutTachRoi" text="Tách rời" class="nut-cong-cu" />
           <ui:Button name="nutChup" text="Chụp" class="nut-cong-cu" />
+          <ui:Button name="nutVideo" text="Video" class="nut-cong-cu" />
           <ui:Button name="nutThongTin" text="Thông tin" class="nut-cong-cu" />
         </ui:VisualElement>
       </ui:VisualElement>
+    </ui:VisualElement>
+    <!-- lớp video 5 góc: nổi trên màn Xem 3D và màn AR; WebView của điện thoại đặt khít ô oVideo -->
+    <ui:VisualElement name="lopVideo" class="lop-video an">
+      <ui:VisualElement name="oVideo" class="o-video">
+        <ui:Label name="chuThayVideo" text="Video 5 góc (WebView chỉ chạy trên điện thoại)" class="chu-thay-video" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label name="chuVideo" class="chu-video" picking-mode="Ignore" />
+      <ui:VisualElement name="hangNutVideo" class="hang-nut-video" />
+    </ui:VisualElement>
+    <ui:VisualElement name="manVideo5" class="man man-video5 an">
+      <ui:VisualElement class="hang-tren">
+        <ui:Button name="nutDongVideo5" text="‹" class="nut-tron" />
+        <ui:Label name="tieuDeVideo5" class="tieu-de-video5" />
+      </ui:VisualElement>
+      <ui:ScrollView name="cuonVideo5" class="cuon cuon-video5" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+        <ui:Label text="Dán link YouTube (hoặc mã 11 kí tự) cho từng góc quay. Góc nào trống, app chiếu video của góc gần nhất." class="chu-huong-dan" />
+        <ui:VisualElement name="dsVideo5" />
+        <ui:VisualElement name="hopXacNhan" class="hop-xac-nhan an">
+          <ui:Label name="chuXacNhan" class="chu-huong-dan" />
+          <ui:VisualElement class="hang-nut-video5">
+            <ui:Button name="nutGhiDe" text="Dán vào đây" class="nut-phu" />
+            <ui:Button name="nutHuyDan" text="Huỷ" class="nut-phu" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="thongBaoVideo5" class="ghi-chu thong-bao-video5" />
+        <ui:Button name="nutLuuVideo5" text="Lưu" class="nut-chinh" />
+        <ui:VisualElement class="hang-nut-video5">
+          <ui:Button name="nutXoaVideo5" text="Xoá hết" class="nut-phu" />
+          <ui:Button name="nutChepCauHinh" text="Chép cấu hình" class="nut-phu" />
+          <ui:Button name="nutDanCauHinh" text="Dán cấu hình" class="nut-phu" />
+        </ui:VisualElement>
+      </ui:ScrollView>
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

@@ -512,3 +512,206 @@
   color: var(--chu-phu);
   font-size: 12px;
 }
+
+/* ------------------------------------------------ Video 5 góc */
+.nut-phu {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border-width: 1px;
+  border-color: var(--vien);
+  background-color: var(--nen-the);
+  color: var(--chu);
+  font-size: 13px;
+}
+
+.nut-phu:active {
+  background-color: var(--nhan);
+  color: var(--chu-tren-nhan);
+}
+
+.nut-video5 {
+  margin-top: 8px;
+}
+
+.nut-cong-cu--mo {
+  opacity: 0.45;
+}
+
+.lop-video {
+  position: absolute;
+  top: 124px;
+  right: 16px;
+  width: 46%;
+  padding: 6px;
+  border-radius: 16px;
+  border-width: 1px;
+  border-color: var(--vien);
+  background-color: var(--kinh);
+}
+
+.lop-video--lon {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  padding: 36px 8px 24px 8px;
+  border-radius: 0;
+  border-width: 0;
+  background-color: #000000;
+}
+
+.o-video {
+  height: 90px;
+  border-radius: 10px;
+  background-color: #000000;
+  justify-content: center;
+}
+
+.lop-video--lon .o-video {
+  flex-grow: 1;
+}
+
+.chu-thay-video {
+  color: var(--chu-phu);
+  font-size: 10px;
+  white-space: normal;
+  -unity-text-align: middle-center;
+}
+
+.chu-video {
+  margin-top: 4px;
+  color: var(--chu);
+  font-size: 10px;
+  white-space: normal;
+}
+
+.hang-nut-video {
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.nut-goc-video {
+  height: 24px;
+  min-width: 0;
+  margin: 2px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border-width: 1px;
+  border-color: var(--vien);
+  background-color: var(--nen-the);
+  color: var(--chu);
+  font-size: 10px;
+}
+
+.nut-goc-video--chon {
+  background-color: var(--nhan);
+  color: var(--chu-tren-nhan);
+}
+
+.nut-goc-video:disabled {
+  opacity: 0.35;
+}
+
+.man-video5 {
+  background-color: var(--nen);
+  padding-top: 36px;
+}
+
+.man-video5 > .hang-tren {
+  padding: 0 16px 8px 16px;
+}
+
+.tieu-de-video5 {
+  flex-shrink: 1;
+  color: var(--chu);
+  font-size: 16px;
+  -unity-font-style: bold;
+  white-space: normal;
+}
+
+.cuon-video5 {
+  padding: 0 16px;
+}
+
+.hang-video5 {
+  margin-top: 14px;
+}
+
+.dau-hang-video5 {
+  flex-direction: row;
+  align-items: center;
+}
+
+.cham-goc {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+
+.ten-goc {
+  color: var(--chu);
+  font-size: 14px;
+  -unity-font-style: bold;
+}
+
+.trang-thai-link {
+  margin-left: 10px;
+  color: var(--chu-phu);
+  font-size: 12px;
+}
+
+.trang-thai-link--dung {
+  color: #2e9e5b;
+}
+
+.trang-thai-link--sai {
+  color: #E5484D;
+}
+
+.duoi-hang-video5 {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.o-link {
+  flex-grow: 1;
+  flex-shrink: 1;
+  margin: 0 8px 0 0;
+}
+
+.o-link > .unity-base-text-field__input {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.duoi-hang-video5 > .nut-phu {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.hop-xac-nhan {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border-width: 1px;
+  border-color: var(--nhan);
+  background-color: var(--nen-the);
+}
+
+.hang-nut-video5 {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.thong-bao-video5 {
+  margin: 12px 0 8px 0;
+  white-space: normal;
+  color: var(--nhan);
+}

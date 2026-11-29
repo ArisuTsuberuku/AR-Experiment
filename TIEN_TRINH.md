@@ -20,11 +20,42 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 8. **Claude Code:** viết `pipeline/` cho 1 máy quay theo spec (GĐ 2).
 9. **Thầy:** cài ffmpeg và `pip install scipy pandas` (GĐ 2).
 10. **Thầy quyết định ⏸:** dự án Firebase tạo mới hay dùng chung; repo công khai hay riêng tư.
-11. **Thầy:** tải lại gói thử `phat5goc.html` + 5 video `AR-Lab_test-dong-bo_*.mp4` (chat Cowork 27/11) vào `tools/video-5-goc/`; tải 5 video lên YouTube (Không công khai, cho nhúng); quyết nơi đặt trang phát ⏸.
+11. **Thầy:** tải 5 video thử `work/video-5-goc-thu/AR-Lab_test-dong-bo_*.mp4` (Claude Code dựng lại 29/11; trang `phat5goc.html` đã viết lại trong `tools/video-5-goc/`) lên YouTube (Không công khai, cho nhúng). Nơi đặt trang phát ⏸ chỉ cần quyết nếu app báo lỗi 153.
 12. **Thầy:** cài `work/build/ARLab.apk` (29/11, bản v0.3 phần A, 35,6 MB). Trên SOG06, đi một vòng 360° quanh đèn sợi đốt: chip "Đang nhìn" phải đổi Trước → Trái → Sau → Phải và mô hình đứng yên. Thử thêm Dời chỗ, Xoay tay, chạm ngắn khi đi vòng; quan sát chip đỏ "Mất định vị" khi đi qua chỗ bàn trơn. Ghi kết quả vào mục 6 phiếu v0.3.
-13. **Claude Code:** phiên B — 5 ô link YouTube + lớp video theo phiếu v0.3b (prompt P2).
+13. **Thầy:** APK v0.3.0 đã cài trên SOG06 (29/11 10:42). Mở thí nghiệm → **Video 5 góc** → dán 5 link → Lưu. Thử ở Xem 3D (kéo xoay) và AR (đi vòng): video phải đổi theo góc, đồng hồ trên hình không về 0. Báo lại: có lỗi 153 không, máy có giật / nóng không. Ghi vào mục 6 phiếu v0.3b.
 
 ## Nhật ký
+
+### 2026-11-29 (10:50) — App v0.3b: 5 ô link YouTube, lớp video chọn theo góc nhìn (Claude Code)
+
+Làm theo phiếu `docs/handoff/2026-11-29-app-v03b-5-o-link-youtube.md` (thay mục B6 của phiếu v0.3; các mục B1–B5 vẫn giữ). Thầy duyệt 4 điểm ⏸ (29/11): tải plugin `gree/unity-webview`; nếu gặp lỗi 153 thì dừng và báo; dựng lại video thử; nâng phiên bản 0.3.0.
+
+Đã làm:
+
+- Trang `phat5goc.html` và 5 video thử ngày 27/11 không có trên máy. Em viết lại trang trong `tools/video-5-goc/` (API cũ, nhận ô trống, có chế độ tệp MP4 để thử) và dựng lại 5 video thử bằng ffmpeg trong `work/video-5-goc-thu/`.
+- Plugin `gree/unity-webview` (zlib), ghim commit `950cfba`.
+- Phần app:
+  - `LinkYouTube.TachMa`, `KhoVideo5Goc` (PlayerPrefs, chuỗi `ARLAB-V5`, góc thay thế).
+  - Màn "Video 5 góc".
+  - `LopVideo` (WebView khung nhỏ hoặc toàn màn hình, 5 nút chọn tay, công tắc Tự động); nút Video ở màn AR, nút Video 5 góc ở màn chi tiết.
+  - Màn Xem 3D cũng chọn góc theo camera ảo.
+
+Kiểm tra:
+
+- Test EditMode 34/34 đạt.
+- `KiemTraVideo5`: `ARLAB_VIDEO5 OK`. Link còn sau khi thoát Play Mode; AR đi 5 góc cho đúng chuỗi lệnh `chonGoc` không lặp; góc thiếu link chiếu góc thay thế; chọn tay đúng; chép/dán cấu hình sang gói khác đúng.
+- Trang phát trên Edge với 5 tệp MP4: 37 lần đổi góc, lệch lúc đổi ≤ 21 ms. Đổi sang video lệch 2,5–5 s thì chờ ≤ 138 ms rồi chuyển, lệch còn ≤ 67 ms.
+- `ChupGiaoDien`, `KiemTraAR`, `KiemTraGocNhin` vẫn đạt. Ảnh ở `work/logs/20-chup-video5.png` và `18-chup-*-thau-kinh.png`.
+- Build 0 lỗi, APK 35,7 MB, v0.3.0. `aapt`: ARCore `required`, không có depth, minSdk 26. Đã cài lên SOG06 qua USB, app mở bình thường.
+
+Phát hiện:
+
+- Lần đầu trang phát chuyển góc khi video còn đang tua (thời điểm đọc được ngay sau lệnh tua là đích tua), và độ trễ tua tự học bị đẩy lên 982 ms khi video bị trình duyệt dừng. Đã sửa cả hai.
+- Trình duyệt dừng video khi trang bị ẩn; trang giờ tự phát lại.
+
+Chưa kiểm: phát YouTube thật trên SOG06 (chưa có link), lỗi 153 khi nạp bằng `LoadHTML`, độ lệch và độ nóng máy khi chạy 5 trình phát.
+
+Tiếp: thầy tải video lên YouTube và thử (mục Tiếp 11, 13).
 
 ### 2026-11-29 (10:15) — App v0.3 phần A: góc nhìn không bị "reset", vòng phương hướng, chip "Đang nhìn" (Claude Code)
 

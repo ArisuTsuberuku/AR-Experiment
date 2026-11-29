@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -46,6 +47,7 @@ public static class ARLabSetup
         ConfigureXR();
         ConfigureUrp();
         CopyPackages();
+        CopyVideoPage();
         KeepGltfShaderVariants();
         BuildScene();
         AssetDatabase.SaveAssets();
@@ -76,8 +78,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.2.0";
-        PlayerSettings.Android.bundleVersionCode = 2;
+        PlayerSettings.bundleVersion = "0.3.0";
+        PlayerSettings.Android.bundleVersionCode = 3;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -208,6 +210,17 @@ public static class ARLabSetup
     // shortcut: đóng gói sẵn vào StreamingAssets trong lúc chưa có Firebase (GĐ 5 bỏ bước chép này).
     // Chép experiment.json + media/thumb.png + model/scene.glb của mọi gói, sinh catalog.json theo docs/05 mục 5.
     // Bản chép scene.glb vào Assets/Models chỉ để lấy biến thể shader glTFast (xem KeepGltfShaderVariants).
+    // Trang phát 5 góc và cấu hình nơi đặt trang: bản gốc ở tools/video-5-goc, app đọc từ Resources.
+    static void CopyVideoPage()
+    {
+        EnsureFolder("Assets/Resources");
+        string src = Path.Combine(RepoRoot, "tools", "video-5-goc");
+        File.Copy(Path.Combine(src, "phat5goc.html"), "Assets/Resources/phat5goc.html", true);
+        File.Copy(Path.Combine(src, "cau-hinh-video.json"), "Assets/Resources/cau-hinh-video.json", true);
+        AssetDatabase.ImportAsset("Assets/Resources/phat5goc.html");
+        AssetDatabase.ImportAsset("Assets/Resources/cau-hinh-video.json");
+    }
+
     static void CopyPackages()
     {
         string src = Path.Combine(RepoRoot, "experiments");
@@ -334,6 +347,9 @@ public static class ARLabSetup
         app.shaderKinh = Shader.Find("ARLab/KinhKhucXa") ?? throw new Exception("Khong tim thay shader ARLab/KinhKhucXa");
         app.vatLieuBong = CreateBongMaterial();
         app.manAR = manAR;
+        app.lopVideo = uiGO.AddComponent<LopVideo>();
+        app.manVideo5 = uiGO.AddComponent<ManHinhVideo5Goc>();
+        manAR.lopVideo = app.lopVideo;
 
         EnsureFolder("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -580,6 +596,17 @@ public static class ARLabSetup
                 await Awaitable.WaitForSecondsAsync(5f);
                 MoTaGiaoDien(doc.rootVisualElement, "chi tiet");
                 LuuAnh(rt, "18-chup-chi-tiet.png");
+
+                // Màn Video 5 góc: 1 ô đúng (✓), 1 ô sai (✗), 3 ô trống
+                var manV = app.manVideo5;
+                manV.Mo((GoiThiNghiem)goi[0], null);
+                doc.rootVisualElement.Q<TextField>("oLink_truoc").value = "https://youtu.be/AAAAAAAAAA1?si=abc";
+                doc.rootVisualElement.Q<TextField>("oLink_trai").value = "https://vimeo.com/123456";
+                foreach (var k in new[] { "phai", "sau", "tren" }) doc.rootVisualElement.Q<TextField>("oLink_" + k).value = "";
+                await Awaitable.WaitForSecondsAsync(0.5f);
+                MoTaGiaoDien(doc.rootVisualElement, "video 5 goc");
+                LuuAnh(rt, "20-chup-video5.png");
+                manV.Dong();
             }
 
             // Thấu kính: màn chi tiết, rồi màn AR (XR Simulation), mô hình đặt trước camera
@@ -588,9 +615,11 @@ public static class ARLabSetup
             if (tk != null)
             {
                 const BindingFlags an = BindingFlags.NonPublic | BindingFlags.Instance;
+                KhoVideo5Goc.Ghi(((GoiThiNghiem)tk).id, MaThu);   // để màn Xem 3D và AR có khung video
                 typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new[] { tk });
                 await Awaitable.WaitForSecondsAsync(5f);
                 LuuAnh(rt, "18-chup-thau-kinh.png");
+                Debug.Log($"ARLAB_CHUP video xem 3D: hien {app.lopVideo.DangHien}, chieu {app.lopVideo.GocChieu}, chu '{app.lopVideo.ChuTrangThai}'");
                 // Kiểm chứng khúc xạ: tấm hình mẫu sau kính (trái đỏ, phải xanh dương, dải trên xanh lá)
                 var camXem = Object.FindAnyObjectByType<XemMoHinh3D>().transform;
                 var tam = GameObject.Find("TamQuang").transform;
@@ -797,6 +826,161 @@ public static class ARLabSetup
             if (doc != null && doc.panelSettings != null) doc.panelSettings.targetTexture = null;   // không để lại thay đổi trên asset
         }
         Debug.Log(loi == 0 ? "ARLAB_GOCNHIN OK" : $"ARLAB_GOCNHIN LOI {loi}");
+        EditorApplication.Exit(loi == 0 ? 0 : 1);
+    }
+
+    // ------------------------------------------------------------------ Kiểm video 5 góc (Play Mode + XR Simulation)
+    // Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.KiemTraVideo5 -logFile work/logs/...
+    // Lưu link còn sau khi thoát Play Mode (chạy 2 lần); Xem 3D kéo xoay đổi video; AR đi qua 5 góc → mỗi lần đổi một lệnh chonGoc;
+    // góc thiếu link chiếu góc thay thế; nút chọn tay tắt Tự động; chép cấu hình gói này, dán sang gói khác.
+    const string CoVideo5 = "ARLAB_VIDEO5_KIEM";
+
+    public static void KiemTraVideo5()
+    {
+        Setup();
+        EditorSceneManager.OpenScene(ScenePath);
+        SessionState.SetBool(CoVideo5, true);
+        EditorApplication.playModeStateChanged += KhiVaoPlayVideo5;
+        EditorApplication.EnterPlaymode();
+    }
+
+    static void KhiVaoPlayVideo5(PlayModeStateChange s)
+    {
+        if (s != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(CoVideo5, false)) return;
+        SessionState.SetBool(CoVideo5, false);
+        EditorApplication.playModeStateChanged -= KhiVaoPlayVideo5;
+        ChayKiemTraVideo5();
+    }
+
+    static void BamNut(Button b)   // giả lập bấm nút (sự kiện "submit" của UI Toolkit)
+    {
+        using var e = NavigationSubmitEvent.GetPooled();
+        e.target = b;
+        b.SendEvent(e);
+    }
+
+    static readonly Dictionary<string, string> MaThu = new Dictionary<string, string>
+    {
+        ["truoc"] = "AAAAAAAAAA1", ["trai"] = "AAAAAAAAAA2", ["phai"] = "AAAAAAAAAA3", ["sau"] = "AAAAAAAAAA4", ["tren"] = "AAAAAAAAAA5",
+    };
+
+    static async void ChayKiemTraVideo5()
+    {
+        int loi = 0;
+        void Sai(string s) { loi++; Debug.LogError("ARLAB_VIDEO5 sai: " + s); }
+        const BindingFlags an = BindingFlags.NonPublic | BindingFlags.Instance;
+        try
+        {
+            // 1. Link lưu trong máy còn sau khi thoát Play Mode: lần chạy trước đã ghi khoá này
+            const string idLuu = "kiem-tra-luu";
+            var conLai = KhoVideo5Goc.Doc(idLuu);
+            Debug.Log($"ARLAB_VIDEO5 link luu tu lan chay truoc: {(conLai.Count == 5 ? "CON DU 5" : $"{conLai.Count} (lan chay dau thi binh thuong)")}");
+            KhoVideo5Goc.Ghi(idLuu, MaThu);
+
+            var app = Object.FindAnyObjectByType<AppARLab>();
+            var lop = app.lopVideo;
+            var doc = Object.FindAnyObjectByType<UIDocument>();
+            await Awaitable.WaitForSecondsAsync(4f);
+            var ds = ((System.Collections.IList)typeof(AppARLab).GetField("goi", an).GetValue(app)).Cast<GoiThiNghiem>().Where(x => x.CoMoHinh).ToList();
+            var g = ds[0];
+            var khac = ds[1];
+            KhoVideo5Goc.Ghi(g.id, MaThu);
+
+            // 2. Xem 3D: kéo xoay (đổi yaw camera ảo) là đổi video
+            typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new object[] { g });
+            await Awaitable.WaitForSecondsAsync(5f);
+            if (!lop.DangHien) Sai("mo chi tiet goi co link nhung khung video khong hien");
+            var xem = Object.FindAnyObjectByType<XemMoHinh3D>();
+            var yaw = typeof(XemMoHinh3D).GetField("yaw", an);
+            var gocXem = new List<string>();
+            foreach (float y in new[] { 0f, 90f, 180f, 270f })
+            {
+                yaw.SetValue(xem, y);
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem, null);
+                await Awaitable.WaitForSecondsAsync(0.3f);
+                gocXem.Add(lop.GocChieu);
+            }
+            Debug.Log("ARLAB_VIDEO5 xem 3D yaw 0/90/180/270 -> " + string.Join(", ", gocXem));
+            if (gocXem.Distinct().Count() != 4 || gocXem.Contains("tren")) Sai("xem 3D xoay 4 huong khong ra du 4 goc ngang");
+
+            // 3. Màn AR: đưa camera qua 5 góc
+            typeof(AppARLab).GetMethod("VaoAR", an).Invoke(app, null);
+            var phien = Object.FindAnyObjectByType<PhienAR>();
+            float t0 = Time.realtimeSinceStartup;
+            while (!phien.DangChay && Time.realtimeSinceStartup - t0 < 30f) await Awaitable.NextFrameAsync();
+            if (!phien.DangChay) throw new Exception("khong bat duoc AR: " + phien.Loi);
+            await Awaitable.WaitForSecondsAsync(3f);
+            var man = Object.FindAnyObjectByType<ManHinhAR>();
+            man.DatDeKiemTra(0.4f, 0.12f);
+            await Awaitable.WaitForSecondsAsync(0.5f);
+            var cam = Camera.main.transform;
+            cam.GetComponent<InputTrackedPoseDriver>().enabled = false;
+            var neo = GameObject.Find("MoHinhNeo").transform;
+            async Awaitable DatCamera(float az, float ngang, float cao)
+            {
+                float a = az * Mathf.Deg2Rad;
+                cam.position = neo.TransformPoint(new Vector3(Mathf.Sin(a) * ngang, cao, Mathf.Cos(a) * ngang));
+                cam.LookAt(neo.position + Vector3.up * 0.05f);
+                for (int i = 0; i < 3; i++) await Awaitable.NextFrameAsync();
+            }
+            var duong = new[] { ("truoc", 0f, 0.5f, 0.3f), ("trai", 90f, 0.5f, 0.3f), ("sau", 180f, 0.5f, 0.3f), ("phai", 270f, 0.5f, 0.3f), ("tren", 30f, 0.15f, 0.9f) };
+            await DatCamera(0f, 0.5f, 0.3f);
+            string truocDo = lop.GocChieu;
+            lop.LenhDaGui.Clear();
+            var mong = new List<string>();
+            foreach (var (key, az, ngang, cao) in duong)
+            {
+                await DatCamera(az, ngang, cao);
+                if (key != truocDo) mong.Add(key);
+                truocDo = key;
+            }
+            Debug.Log($"ARLAB_VIDEO5 AR 5 goc: lenh chonGoc [{string.Join(", ", lop.LenhDaGui)}], mong [{string.Join(", ", mong)}]");
+            if (!lop.LenhDaGui.SequenceEqual(mong)) Sai("chuoi lenh chonGoc khong dung (thua, thieu hoac lap)");
+
+            // 4. Góc thiếu link: Sau → Trái, Trên → Trước; chip ghi rõ
+            KhoVideo5Goc.Ghi(g.id, MaThu.Where(kv => kv.Key != "sau" && kv.Key != "tren").ToDictionary(kv => kv.Key, kv => kv.Value));
+            lop.Mo(g);
+            foreach (var (key, az, ngang, cao, chieu) in new[] { ("sau", 180f, 0.5f, 0.3f, "trai"), ("tren", 30f, 0.15f, 0.9f, "truoc") })
+            {
+                await DatCamera(az, ngang, cao);
+                Debug.Log($"ARLAB_VIDEO5 thieu link {key}: chieu {lop.GocChieu}, chu '{lop.ChuTrangThai}'");
+                if (lop.GocChieu != chieu || !lop.ChuTrangThai.Contains("chưa có video")) Sai($"{key} thieu link nhung chieu {lop.GocChieu}");
+            }
+
+            // 5. Chọn tay: bấm "Phải" → tắt Tự động, đi vòng không đổi; bật lại Tự động → theo góc nhìn
+            var nutPhai = doc.rootVisualElement.Q("hangNutVideo").Query<Button>().Where(b => b.text == "Phải").First();
+            var nutTuDong = doc.rootVisualElement.Q("hangNutVideo").Query<Button>().Where(b => b.text == "Tự động").First();
+            BamNut(nutPhai);
+            await DatCamera(0f, 0.5f, 0.3f);
+            bool giuTay = lop.GocChieu == "phai";
+            BamNut(nutTuDong);
+            await Awaitable.NextFrameAsync();
+            await Awaitable.NextFrameAsync();
+            Debug.Log($"ARLAB_VIDEO5 chon tay Phai roi di ra truoc: {(giuTay ? "giu Phai" : "BI DOI")}; bat lai Tu dong: {lop.GocChieu}");
+            if (!giuTay || lop.GocChieu != "truoc") Sai("nut chon tay / Tu dong khong dung");
+            man.Dong();
+            await Awaitable.WaitForSecondsAsync(1f);
+
+            // 6. Chép cấu hình gói g, dán sang gói khác (hỏi trước khi ghi đè), lưu
+            KhoVideo5Goc.Ghi(g.id, MaThu);
+            KhoVideo5Goc.Xoa(khac.id);
+            var r = doc.rootVisualElement;
+            app.manVideo5.Mo(g, null);
+            BamNut(r.Q<Button>("nutChepCauHinh"));
+            string chuoi = GUIUtility.systemCopyBuffer;
+            app.manVideo5.Dong();
+            app.manVideo5.Mo(khac, null);
+            BamNut(r.Q<Button>("nutDanCauHinh"));
+            bool hoi = !r.Q("hopXacNhan").ClassListContains("an");
+            BamNut(r.Q<Button>("nutGhiDe"));
+            BamNut(r.Q<Button>("nutLuuVideo5"));
+            var daDan = KhoVideo5Goc.Doc(khac.id);
+            Debug.Log($"ARLAB_VIDEO5 chep '{chuoi}' -> dan sang {khac.id}: hoi ghi de {hoi}, luu {daDan.Count} ma");
+            if (!hoi || daDan.Count != 5 || daDan.Any(kv => MaThu[kv.Key] != kv.Value)) Sai("chep / dan cau hinh sang goi khac khong dung");
+            KhoVideo5Goc.Xoa(khac.id);
+        }
+        catch (Exception e) { Sai(e.ToString()); }
+        Debug.Log(loi == 0 ? "ARLAB_VIDEO5 OK" : $"ARLAB_VIDEO5 LOI {loi}");
         EditorApplication.Exit(loi == 0 ? 0 : 1);
     }
 
