@@ -113,13 +113,16 @@ public static class NhatKy
     public static string Gui(string baoCaoVideo)
     {
         string ten = "ARLab-nhatky-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt";
-        byte[] noiDung = new UTF8Encoding(true).GetBytes(BaoCao(baoCaoVideo));   // có BOM để app xem trên máy tính đọc đúng tiếng Việt
+        string bc = BaoCao(baoCaoVideo);
+        var utf8 = new UTF8Encoding(true);
+        // có BOM để app xem trên máy tính đọc đúng tiếng Việt; GetBytes không tự thêm BOM
+        byte[] noiDung = utf8.GetPreamble().Concat(utf8.GetBytes(bc)).ToArray();
 #if UNITY_ANDROID && !UNITY_EDITOR
         try
         {
             using var phienBan = new AndroidJavaClass("android.os.Build$VERSION");
             if (phienBan.GetStatic<int>("SDK_INT") >= 29) ChiaSeTep(noiDung, ten);
-            else ChiaSeChu(Encoding.UTF8.GetString(noiDung));   // Android 8–9: gửi nội dung dạng chữ (không cần FileProvider)
+            else ChiaSeChu(bc);   // Android 8–9: gửi nội dung dạng chữ (không cần FileProvider)
             return "Đã tạo " + ten;
         }
         catch (Exception e)

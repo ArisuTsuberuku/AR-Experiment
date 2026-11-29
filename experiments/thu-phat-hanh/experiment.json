@@ -1,14 +1,15 @@
 {
   "schemaVersion": "0.1",
   "id": "thu-phat-hanh",
-  "title": "Gói thử phát hành (sẽ gỡ)",
+  "title": "Gói thử phát hành 0.0.2 (sẽ gỡ)",
   "subject": {
     "grades": [
       9
     ],
     "topic": "dien-hoc"
   },
-  "version": "0.0.1",
+  "version": "0.0.2",
+  "publish": true,
   "status": "draft",
   "minAppVersion": "0.1.0",
   "world": {

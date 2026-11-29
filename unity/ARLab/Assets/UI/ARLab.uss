@@ -315,6 +315,11 @@
   background-color: var(--nen);
 }
 
+/* tên gói 2 dòng không bị ô cuộn bên dưới ép co, đè lên dòng "Lớp …" */
+.bang-chi-tiet > Label {
+  flex-shrink: 0;
+}
+
 .tieu-de-nho {
   font-size: 21px;
   -unity-font-style: bold;

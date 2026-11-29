@@ -41,6 +41,8 @@ public class VanHanhTests
             StringAssert.Contains("500 dòng log cuối", bc);
             StringAssert.Contains("{\"goc\":\"sau\"}", bc);
             StringAssert.Contains(Application.version, bc);
+            string tep = NhatKy.Gui("").Substring("Đã tạo ".Length);
+            CollectionAssert.AreEqual(new byte[] { 0xEF, 0xBB, 0xBF }, File.ReadAllBytes(tep).Take(3).ToArray(), "tệp gửi đi phải có BOM UTF-8");
         }
         finally
         {

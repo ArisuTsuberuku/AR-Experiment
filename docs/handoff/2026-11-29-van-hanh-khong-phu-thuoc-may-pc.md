@@ -116,4 +116,5 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
   - ⏸ Phần B: thầy duyệt lệnh `keytool` và chỗ cất khoá (đề xuất `D:\OneDrive\Khoa-ky\AR-Lab\arlab-release.jks`), tự nhập mật khẩu.
   - Câu hỏi cho Cowork / thầy: trường `"publish": true` chưa có trong docs/05 (đổi schema ⏸). Hiện các gói nháp đã có trên máy chủ được giữ nguyên; chỉ phiên bản nháp **mới** mới cần cờ này.
   - Quy tắc "cùng phiên bản mà nội dung khác" chỉ so `experiment.json` và tổng dung lượng. Nếu sửa GLB mà dung lượng không đổi thì không bắt được; cần so mã băm khi danh mục có trường đó (đổi schema ⏸).
-  - Gói thử `thu-phat-hanh` 0.0.1 còn trên máy chủ, chờ thầy thử rồi đồng ý gỡ.
+  - Gói thử `thu-phat-hanh` (nâng lên 0.0.2 ngày 29/11 15:35 để thử nhãn Bản cập nhật) còn trên máy chủ, chờ thầy đồng ý gỡ.
+- Thử trên SOG06 (29/11 15:45, Claude Code qua adb): Bản cập nhật, Tải tất cả, chế độ máy bay mở đủ 3 gói, Gửi nhật ký tạo tệp + mở bảng chia sẻ: đạt. Sửa: tệp nhật ký thiếu BOM; tên gói 2 dòng đè dòng "Lớp …". Chưa thử: gửi thật qua Zalo.

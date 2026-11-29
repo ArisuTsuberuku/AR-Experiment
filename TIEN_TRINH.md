@@ -31,9 +31,23 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
 15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần A chạy `firebase init hosting:github` trong `firebase/` và báo tên secret; phần B đồng ý lệnh tạo khoá ký và chỗ cất.
 16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần C và phần không cần khoá của A/B đã xong (29/11 11:45). Còn workflow Actions (chờ secret), khoá ký + trang `/app/` + GitHub Release (chờ khoá).
-17. **Thầy (chiều 29/11):** cài `work/build/ARLab.apk` (11:37, 37,0 MB, ký khoá debug). Thử thêm tab Đã tải → Tải tất cả → bật chế độ máy bay → mở mọi gói; Gửi nhật ký qua Zalo, mở tệp xem tiếng Việt có đọc được không.
+17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Đồng ý thì Claude Code gỡ gói thử `thu-phat-hanh` (đang 0.0.2) khỏi máy chủ.
 
 ## Nhật ký
+
+### 2026-11-29 (15:45) — Thử APK 0.4.0 trên SOG06 qua adb (Claude Code)
+
+Thầy cắm máy, bảo "triển khai tự động". Claude Code điều khiển SOG06 bằng adb (trước mỗi lần chạm kiểm màn hình đang là AR Lab; không gửi gì qua Zalo).
+
+- Cài APK, app đọc danh mục từ máy chủ (4 gói).
+- Nhãn **Mới**: không thử được trên máy vì `thu-phat-hanh` 0.0.1 nằm sẵn trong APK (build chép mọi gói trong `experiments/`), app coi là đã có. Ca "Mới" vẫn có ở `KiemTraTaiGoi` trong Editor.
+- Nâng `thu-phat-hanh` lên 0.0.2 (`"publish": true`), `phat_hanh_goi.py --trien-khai` đạt; mở lại app: thẻ hiện **Bản cập nhật**.
+- Tab Đã tải: "1 thí nghiệm chưa tải, tổng 1,1 MB" → Tải tất cả → `goi/thu-phat-hanh/0.0.2/` có `scene.glb` đúng 1 064 244 byte như bản gốc.
+- Chế độ máy bay (tắt cả wifi, 4G): app báo "Không kết nối được máy chủ — đang dùng bản lưu trong máy", log `nguon bản lưu trong máy`; mở được cả 3 gói có mô hình. Đã bật lại mạng.
+- Gửi nhật ký: tạo `Tải xuống/AR Lab/ARLab-nhatky-*.txt`, mở bảng chia sẻ (đã đóng, không gửi). Tệp đủ thông tin máy, danh mục, log; tiếng Việt đúng.
+- Sửa 2 lỗi tìm ra: tệp nhật ký **không có BOM** dù phiếu ghi có (`GetBytes` không tự thêm BOM; thêm test); tên gói 2 dòng đè lên dòng "Lớp 9 · …" ở bảng chi tiết (`.bang-chi-tiet > Label { flex-shrink: 0 }`). Test EditMode 36/36, build 0 lỗi (APK 15:41, 37,0 MB, ký debug), cài lại: cả 2 lỗi đã hết trên máy.
+
+Chưa thử: gửi thật qua Zalo, Video 5 góc với 5 link thật (cần thầy). Gói thử 0.0.2 còn trên máy chủ, chờ thầy đồng ý gỡ.
 
 ### 2026-11-29 (11:45) — Vận hành không phụ thuộc PC: phần C, phần không cần khoá của A và B (Claude Code)
 
