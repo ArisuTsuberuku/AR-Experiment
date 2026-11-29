@@ -6,7 +6,7 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 | Agent | Việc | Thư mục đang ghi | Từ |
 |---|---|---|---|
-| — | — | — | — |
+| Claude Code | Phiếu 07 phần B: khoá ký, trang /app/, phát hành app | `tools/`, `firebase/`, `unity/` | 29/11 16:20 |
 
 ## Tiếp
 

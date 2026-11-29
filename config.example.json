@@ -5,5 +5,6 @@
   "videos_dir": "02_Video_Goc",
   "work_dir": "work",
   "vault_dir": "D:/OneDrive/Documents/Obsidian Vault",
-  "blender_exe": "D:/Blender/blender.exe"
+  "blender_exe": "D:/Blender/blender.exe",
+  "keystore": "D:/Khoa-ky/AR-Lab/arlab-release.jks"
 }

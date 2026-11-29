@@ -110,11 +110,11 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
   - Build 0 lỗi, APK 37,0 MB, v0.4.0 (mã 4), **ký khoá debug** (chưa có khoá phát hành). `aapt`: ARCore `required`, không có depth, minSdk 26.
   - `phat_hanh_goi.py --trien-khai`: 4 gói giữ nguyên, `app.json` lên máy chủ (mã 4 nên app 0.4.0 không báo).
   - Chưa cài lên SOG06 (điện thoại không cắm). Thầy cài chiều 29/11.
-- Vân tay SHA-256 chứng chỉ phát hành: chưa có khoá.
-- Cách khôi phục khi mất máy PC: viết khi có khoá. Cần: tệp `arlab-release.jks` (bản sao OneDrive + nơi thứ 2), 2 mật khẩu trong trình quản lí mật khẩu, Unity 6000.6.9f1 + Android Build Support, repo này, `config.local.json` có `keystore`.
+- Vân tay SHA-256 chứng chỉ phát hành: `c81c635ea1ce761640c91a017b362044698798bd2dcbcf91702db47df76e49d2` (`CN=AR Lab, OU=Vat li, O=AR Experiment, C=VN`; khoá tạo 29/11 16:25).
+- Cách khôi phục khi mất máy PC: `unity/README.md` mục Khoá ký. Khoá ở `D:\Khoa-ky\AR-Lab\arlab-release.jks`, không để OneDrive (quy tắc chung của thầy: không đưa khoá vào OneDrive); thầy tự cất bản sao thứ 2 (USB / trình quản lí mật khẩu). Cần thêm: mật khẩu (một, vì PKCS12), Unity 6000.6.9f1 + Android Build Support, repo, `config.local.json` có `keystore`, chạy `tools\dat_mat_khau_ky.ps1`.
 - Chưa làm được / cần hỏi:
-  - ⏸ Phần A: thầy chạy `firebase init hosting:github` trong `firebase/` và báo tên secret.
-  - ⏸ Phần B: thầy duyệt lệnh `keytool` và chỗ cất khoá (đề xuất `D:\OneDrive\Khoa-ky\AR-Lab\arlab-release.jks`), tự nhập mật khẩu.
+  - Phần B (29/11 16:40): khoá đã tạo (`tools/tao_khoa_ky.ps1`; mật khẩu thầy đặt qua `tools/dat_mat_khau_ky.ps1`, vì ô hỏi mật khẩu của `keytool` không nhận phím trong Terminal của app). Build 0.4.1 (mã 5) ký khoá phát hành: `apksigner` Verifies (v2), không phải `CN=Android Debug`; ARCore `required`, minSdk 26. Có trang `firebase/app/` (QR tới `releases/latest/download/ARLab.apk`) và `tools/phat_hanh_app.ps1` (chạy thử `-KhongPhatHanh` đạt).
+  - ⏸ Chờ thầy: tạo GitHub Release `app-v0.4.1` (công khai; app 0.4.0 đang cài sẽ hiện dải "Có bản mới"), và gỡ bản 0.4.0 ký debug trên SOG06 để cài 0.4.1.
   - Câu hỏi cho Cowork / thầy: trường `"publish": true` chưa có trong docs/05 (đổi schema ⏸). Hiện các gói nháp đã có trên máy chủ được giữ nguyên; chỉ phiên bản nháp **mới** mới cần cờ này.
   - Quy tắc "cùng phiên bản mà nội dung khác" chỉ so `experiment.json` và tổng dung lượng. Nếu sửa GLB mà dung lượng không đổi thì không bắt được; cần so mã băm khi danh mục có trường đó (đổi schema ⏸).
   - Gói thử `thu-phat-hanh` (nâng lên 0.0.2 ngày 29/11 15:35 để thử nhãn Bản cập nhật) còn trên máy chủ, chờ thầy đồng ý gỡ.

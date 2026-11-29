@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài AR Lab</title>
+<style>
+  body { margin: 0; background: #14171c; color: #eef1f5; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .phu { color: #a9b1bc; margin: 0 0 20px; }
+  .nut { display: block; text-align: center; padding: 14px; border-radius: 14px; background: #e8a33d; color: #14171c;
+         font-weight: 700; text-decoration: none; font-size: 19px; }
+  .qr { display: block; width: 220px; max-width: 70%; margin: 24px auto 6px; background: #fff; padding: 10px; border-radius: 12px; }
+  .ghi-qr { text-align: center; color: #a9b1bc; font-size: 15px; margin: 0 0 20px; }
+  ol { padding-left: 22px; }
+  li { margin-bottom: 10px; }
+  .chu-y { border: 1px solid #e8a33d; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
+  a { color: #7cc4ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cài AR Lab</h1>
+  <p class="phu" id="ban">Thí nghiệm Vật lí thực tế tăng cường · Android 8 trở lên, máy có ARCore</p>
+
+  <a class="nut" href="https://github.com/ArisuTsuberuku/AR-Experiment/releases/latest/download/ARLab.apk">Tải AR Lab (.apk)</a>
+
+  <img class="qr" src="qr.svg" alt="Mã QR tải tệp cài AR Lab">
+  <p class="ghi-qr">Hoặc quét mã này bằng camera điện thoại</p>
+
+  <h2>3 bước cài</h2>
+  <ol>
+    <li><b>Tải tệp.</b> Nếu trình duyệt báo "tệp có thể gây hại", chọn <b>Vẫn tải xuống</b>.</li>
+    <li><b>Mở tệp vừa tải.</b> Nếu máy hỏi, bấm <b>Cài đặt</b> → bật <b>Cho phép từ nguồn này</b> cho trình duyệt (Chrome, Zalo…) rồi quay lại.</li>
+    <li>Bấm <b>Cài đặt</b>. Mở AR Lab; lần đầu dùng AR máy có thể yêu cầu cài "Dịch vụ Google Play cho AR".</li>
+  </ol>
+
+  <div class="chu-y">
+    <b>Máy đang có bản thử 0.3 hoặc 0.4.0:</b> phải gỡ bản cũ một lần trước khi cài (bản mới ký khoá khác).
+    Trước khi gỡ, mở <b>Video 5 góc → Chép cấu hình</b> để giữ 5 link video. Từ bản 0.4.1 trở đi, bản mới cài đè được, không cần gỡ.
+  </div>
+
+  <p class="phu" style="margin-top:20px"><a href="https://github.com/ArisuTsuberuku/AR-Experiment/releases">Các bản đã phát hành</a></p>
+</main>
+<script>
+  // hiện phiên bản mới nhất từ kênh cập nhật app (không lưu đệm)
+  fetch("/app.json", { cache: "no-store" }).then(r => r.json()).then(a => {
+    document.getElementById("ban").textContent = "Bản " + a.phienBan + (a.ghiChu ? " · " + a.ghiChu : "") + " · Android 8 trở lên, máy có ARCore";
+  }).catch(() => {});
+</script>
+</body>
+</html>

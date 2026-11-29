@@ -11,6 +11,7 @@ on:
       - "tools/video-5-goc/**"
       - "tools/app.json"
       - "firebase/firebase.json"
+      - "firebase/app/**"
       - ".github/workflows/phat-hanh.yml"
   workflow_dispatch:
 

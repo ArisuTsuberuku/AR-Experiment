@@ -79,8 +79,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.4.0";
-        PlayerSettings.Android.bundleVersionCode = 4;
+        PlayerSettings.bundleVersion = "0.4.1";
+        PlayerSettings.Android.bundleVersionCode = 5;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -1208,7 +1208,9 @@ public static class ARLabSetup
     {
         string cfg = Path.Combine(RepoRoot, "config.local.json");
         string ks = File.Exists(cfg) ? JsonUtility.FromJson<CauHinhMay>(File.ReadAllText(cfg)).keystore : null;
-        string mkKho = Environment.GetEnvironmentVariable("ARLAB_KS_PASS"), mkKhoa = Environment.GetEnvironmentVariable("ARLAB_KEY_PASS");
+        // đọc cả biến của tài khoản Windows: Unity Hub / terminal mở trước khi đặt biến không có chúng trong tiến trình
+        string Bien(string ten) => Environment.GetEnvironmentVariable(ten) ?? Environment.GetEnvironmentVariable(ten, EnvironmentVariableTarget.User);
+        string mkKho = Bien("ARLAB_KS_PASS"), mkKhoa = Bien("ARLAB_KEY_PASS");
         if (string.IsNullOrEmpty(ks) || !File.Exists(ks) || string.IsNullOrEmpty(mkKho) || string.IsNullOrEmpty(mkKhoa))
         {
             PlayerSettings.Android.useCustomKeystore = false;

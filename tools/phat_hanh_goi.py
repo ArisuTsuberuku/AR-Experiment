@@ -5,6 +5,7 @@ Dựng firebase/public/ từ experiments/:
     catalog.json           danh mục theo docs/05 mục 5
     phat5goc.html          trang phát video 5 góc (tools/video-5-goc)
     app.json               kênh cập nhật app (chép từ tools/app.json)
+    app/                   trang cài app có mã QR (chép từ firebase/app)
 Từ chối phát hành (thoát mã 1, in lí do) khi một gói: thiếu id / title / version / minAppVersion / scene (docs/05);
 version hoặc minAppVersion sai dạng x.y.z; id khác tên thư mục; thiếu tệp mô hình; có tệp > 20 MB;
 cùng phiên bản với bản đang trên máy chủ mà nội dung khác (thư mục gói lưu đệm 1 năm: phải tăng "version");
@@ -144,6 +145,7 @@ def dung(ra, kiem_may_chu=True, nguon=None):
     shutil.copy2(GOC / "tools" / "video-5-goc" / "phat5goc.html", ra / "phat5goc.html")
     if (GOC / "tools" / "app.json").is_file():
         shutil.copy2(GOC / "tools" / "app.json", ra / "app.json")
+    shutil.copytree(GOC / "firebase" / "app", ra / "app")
     return danh_muc, so_loi
 
 

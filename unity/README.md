@@ -71,16 +71,27 @@ Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng c�
 
 Android chỉ cho cài đè khi bản mới ký **cùng khoá** với bản đang cài. Build đọc khoá phát hành như sau:
 
-- `config.local.json` (ở gốc repo, không vào git) có dòng `"keystore": "<đường dẫn tới arlab-release.jks>"`.
-- Mật khẩu đặt trong biến môi trường, không ghi vào tệp nào. Đặt một lần cho tài khoản Windows (mở lại PowerShell sau khi đặt):
+- Khoá: `D:\Khoa-ky\AR-Lab\arlab-release.jks` (PKCS12, alias `arlab`, RSA 4096, hạn 10 000 ngày, tạo 29/11/2026). Không đặt trong repo hay OneDrive. Vân tay SHA-256 chứng chỉ: `c81c635ea1ce761640c91a017b362044698798bd2dcbcf91702db47df76e49d2`.
+- `config.local.json` (ở gốc repo, không vào git) có dòng `"keystore": "D:/Khoa-ky/AR-Lab/arlab-release.jks"`.
+- Mật khẩu (kho và khoá dùng chung một mật khẩu vì là PKCS12) đặt trong biến môi trường `ARLAB_KS_PASS`, `ARLAB_KEY_PASS` của tài khoản Windows, không ghi vào tệp nào. Đặt một lần trên mỗi máy build (lệnh hỏi mật khẩu, không hiện khi gõ):
 
 ```powershell
-[Environment]::SetEnvironmentVariable("ARLAB_KS_PASS", "<mật khẩu kho khoá>", "User")
+powershell -ExecutionPolicy Bypass -File tools\dat_mat_khau_ky.ps1
 ```
 
+Tạo khoá mới (chỉ khi chưa từng có khoá; mất khoá cũ thì các máy đã cài phải gỡ app): `tools	ao_khoa_ky.ps1`.
+
+**Khôi phục khi mất máy PC:** cần (1) bản sao `arlab-release.jks` thầy tự cất ở nơi thứ 2 (USB, trình quản lí mật khẩu); (2) mật khẩu trong trình quản lí mật khẩu; (3) Unity 6000.6.9f1 + Android Build Support; (4) clone repo này, chạy `python tools/kiem_tra_may.py`, thêm `keystore` vào `config.local.json`, chạy `tools\dat_mat_khau_ky.ps1`. Kiểm: `apksigner verify --print-certs` ra đúng vân tay trên.
+
+## Phát hành bản app
+
+Tăng `bundleVersion` / `bundleVersionCode` trong `Assets/Editor/ARLabSetup.cs`, rồi:
+
 ```powershell
-[Environment]::SetEnvironmentVariable("ARLAB_KEY_PASS", "<mật khẩu khoá arlab>", "User")
+powershell -ExecutionPolicy Bypass -File tools\phat_hanh_app.ps1 -GhiChu "điều mới trong bản này"
 ```
+
+Script build, từ chối nếu ký khoá debug hoặc sai phiên bản, tạo GitHub Release `app-v<phiên bản>` có `ARLab.apk`, sửa `tools/app.json`. Commit + push để workflow đưa `app.json` lên máy chủ: app đang cài hiện dải "Có bản mới". Trang cài cho học sinh: `https://arlab-thi-nghiem.web.app/app/` (mã QR tới bản mới nhất). `-KhongPhatHanh` chỉ build và kiểm.
 
 Thiếu một trong hai thì build vẫn chạy nhưng ký bằng **khoá debug của máy đang build**, log in khung `ARLAB_KY ... CANH BAO` và dòng `ARLAB_BUILD` ghi `ky KHOA DEBUG`. APK như vậy chỉ để thử: không cài đè được lên bản ký bằng khoá phát hành. Sau khi build, `ARLabSetup` xoá đường dẫn và mật khẩu khỏi PlayerSettings để không lọt vào `ProjectSettings.asset`.
 
