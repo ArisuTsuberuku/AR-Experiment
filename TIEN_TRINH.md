@@ -29,11 +29,21 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Bật chế độ máy bay: dòng "Không kết nối được máy chủ — đang dùng bản lưu trong máy", mở được các gói đã tải.
     - Màn AR → **Thông tin**: dòng cuối có phiên bản app, nguồn danh mục, thời điểm cập nhật.
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
-15. **Thầy ⏸:** cất bản sao thứ 2 của `D:\Khoa-ky\AR-Lab\arlab-release.jks` (USB / trình quản lí mật khẩu) và lưu mật khẩu; đồng ý tạo GitHub Release `app-v0.4.1` (công khai) và gỡ bản 0.4.0 ký debug trên SOG06 để cài 0.4.1.
-16. **Claude Code:** phiếu vận hành không phụ thuộc PC: A, C xong; B xong trừ bước phát hành thật (`tools/phat_hanh_app.ps1 -GhiChu ...` khi thầy đồng ý), rồi kiểm tiêu chí B: dải "Có bản mới" trên app 0.4.0, cài đè bản build lần 2.
+15. **Thầy:** cất bản sao thứ 2 của `D:\Khoa-ky\AR-Lab\arlab-release.jks` (USB / trình quản lí mật khẩu) và lưu mật khẩu. Máy khác đang có bản thử 0.3 / 0.4.0 phải gỡ một lần rồi cài từ `https://arlab-thi-nghiem.web.app/app/`.
+16. **Xong:** phiếu vận hành không phụ thuộc PC (A, B, C) ngày 29/11. Còn thầy tự thử: gửi nhật ký qua Zalo thật, Video 5 góc với 5 link thật.
 17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Gói thử `thu-phat-hanh` đã gỡ khỏi repo và máy chủ (29/11 15:55, thầy đồng ý).
 
 ## Nhật ký
+
+### 2026-11-29 (16:40) — Phát hành app 0.4.1, cài lên SOG06 (Claude Code)
+
+Thầy: "Phát hành và cài".
+
+- `tools/phat_hanh_app.ps1`: build ký khoá phát hành, kiểm `apksigner` / `aapt`, GitHub Release `app-v0.4.1` (34,1 MB), sửa `tools/app.json` (mã 5). Push → workflow đưa `app.json` lên máy chủ. Link `releases/latest/download/ARLab.apk` tải về đúng tệp (so mã băm).
+- SOG06: app 0.4.0 hiện "Có bản 0.4.1 (…) — Tải về"; bấm mở đúng link GitHub (đã đóng bảng chọn trình duyệt, không tải). Video 5 góc của 2 gói chưa có link nên không cần chép cấu hình.
+- Gỡ 0.4.0 (ký debug), cài tệp tải từ Release: 0.4.1 (mã 5) chạy, 3 gói từ máy chủ, không còn dải báo. Cài đè bản build lần 1 (khác mã băm, cùng khoá): thành công, nhật ký và danh mục đã lưu còn nguyên.
+
+Phiếu 07 đạt đủ tiêu chí A, B; C còn gửi Zalo thật (thầy).
 
 ### 2026-11-29 (16:45) — Khoá ký phát hành, bản 0.4.1, trang /app/ (Claude Code)
 

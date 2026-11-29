@@ -60,10 +60,10 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 - [x] Test của `phat_hanh_goi.py` đạt hết (10/10 trên PC và trên Actions); secret không xuất hiện trong log Actions.
 
 **Phần B**
-- [ ] `apksigner verify --print-certs` cho thấy chứng chỉ không phải `CN=Android Debug`; ghi vân tay SHA-256 vào mục 6.
-- [ ] Đặt `app.json` thử với mã 5 → app 0.4.0 hiện dải "Có bản mới"; bấm mở đúng link Releases.
-- [ ] Trang `/app/` mở được trên điện thoại, QR quét ra đúng link.
-- [ ] Build lại lần 2 (hoặc ở máy khác nếu có) → cài **đè** lên bản trước được, dữ liệu trong app còn nguyên.
+- [x] `apksigner verify --print-certs` cho thấy chứng chỉ không phải `CN=Android Debug`; ghi vân tay SHA-256 vào mục 6.
+- [x] Đặt `app.json` thử với mã 5 → app 0.4.0 hiện dải "Có bản mới"; bấm mở đúng link Releases. (Mã 5 là bản thật 0.4.1; "Tải về" mở `https://github.com/...` qua bảng chọn trình duyệt.)
+- [x] Trang `/app/` mở được trên điện thoại, QR quét ra đúng link. (Mở trên trình duyệt PC; QR giải mã lại bằng OpenCV ra `releases/latest/download/ARLab.apk`, link tải về đúng tệp, so mã băm.)
+- [x] Build lại lần 2 (hoặc ở máy khác nếu có) → cài **đè** lên bản trước được, dữ liệu trong app còn nguyên.
 
 **Phần C**
 - [x] Trong Editor: log ghi ra tệp, vượt 1 MB thì xoay vòng; `ChupGiaoDien` chụp tab Đã tải và màn Thông tin.
@@ -114,7 +114,7 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 - Cách khôi phục khi mất máy PC: `unity/README.md` mục Khoá ký. Khoá ở `D:\Khoa-ky\AR-Lab\arlab-release.jks`, không để OneDrive (quy tắc chung của thầy: không đưa khoá vào OneDrive); thầy tự cất bản sao thứ 2 (USB / trình quản lí mật khẩu). Cần thêm: mật khẩu (một, vì PKCS12), Unity 6000.6.9f1 + Android Build Support, repo, `config.local.json` có `keystore`, chạy `tools\dat_mat_khau_ky.ps1`.
 - Chưa làm được / cần hỏi:
   - Phần B (29/11 16:40): khoá đã tạo (`tools/tao_khoa_ky.ps1`; mật khẩu thầy đặt qua `tools/dat_mat_khau_ky.ps1`, vì ô hỏi mật khẩu của `keytool` không nhận phím trong Terminal của app). Build 0.4.1 (mã 5) ký khoá phát hành: `apksigner` Verifies (v2), không phải `CN=Android Debug`; ARCore `required`, minSdk 26. Có trang `firebase/app/` (QR tới `releases/latest/download/ARLab.apk`) và `tools/phat_hanh_app.ps1` (chạy thử `-KhongPhatHanh` đạt).
-  - ⏸ Chờ thầy: tạo GitHub Release `app-v0.4.1` (công khai; app 0.4.0 đang cài sẽ hiện dải "Có bản mới"), và gỡ bản 0.4.0 ký debug trên SOG06 để cài 0.4.1.
+  - Phát hành (thầy đồng ý, 29/11 16:30): GitHub Release `app-v0.4.1` bằng `tools/phat_hanh_app.ps1`; `app.json` lên máy chủ qua workflow. Trên SOG06: app 0.4.0 hiện "Có bản 0.4.1 — Tải về"; gỡ 0.4.0 (2 gói chưa có link video nên không cần chép cấu hình), cài tệp tải từ link Release → 0.4.1 chạy, 3 gói từ máy chủ; cài đè bản build lần 1 (mã băm khác) lên → thành công, `logs/arlab.log` và danh mục đã lưu còn nguyên.
   - Câu hỏi cho Cowork / thầy: trường `"publish": true` chưa có trong docs/05 (đổi schema ⏸). Hiện các gói nháp đã có trên máy chủ được giữ nguyên; chỉ phiên bản nháp **mới** mới cần cờ này.
   - Quy tắc "cùng phiên bản mà nội dung khác" chỉ so `experiment.json` và tổng dung lượng. Nếu sửa GLB mà dung lượng không đổi thì không bắt được; cần so mã băm khi danh mục có trường đó (đổi schema ⏸).
   - Gói thử `thu-phat-hanh` (nâng lên 0.0.2 ngày 29/11 15:35 để thử nhãn Bản cập nhật) còn trên máy chủ, chờ thầy đồng ý gỡ.
