@@ -25,7 +25,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -37,6 +37,7 @@ SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 TRANG_THAI = {"draft", "review", "published"}
 TEP_TOI_DA = 20 * 1024 * 1024   # phiếu vận hành không phụ thuộc PC, mục 3.A
 GLB_NEN = 10 * 1024 * 1024      # docs/01: GLB nên dưới 10 MB (chỉ cảnh báo)
+GIO_VN = timezone(timedelta(hours=7))   # máy GitHub Actions chạy giờ UTC; app hiện updatedAt cho thầy đọc
 
 
 class LoiMang(Exception):
@@ -138,7 +139,7 @@ def dung(ra, kiem_may_chu=True, nguon=None):
 
     # shortcut: chỉ giữ phiên bản hiện tại của mỗi gói trên máy chủ (deploy thay cả site); app cũ vẫn chạy nhờ bản đã lưu trong máy.
     # Khi cần giữ nhiều phiên bản cùng lúc thì tải bản cũ về firebase/public trước khi deploy.
-    danh_muc = {"catalogVersion": 1, "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"), "experiments": muc}
+    danh_muc = {"catalogVersion": 1, "updatedAt": datetime.now(GIO_VN).strftime("%Y-%m-%d %H:%M"), "experiments": muc}
     (ra / "catalog.json").write_text(json.dumps(danh_muc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     shutil.copy2(GOC / "tools" / "video-5-goc" / "phat5goc.html", ra / "phat5goc.html")
     if (GOC / "tools" / "app.json").is_file():
