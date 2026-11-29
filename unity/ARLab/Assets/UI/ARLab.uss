@@ -53,6 +53,14 @@
   padding: 40px 20px 24px 20px;
 }
 
+/* nội dung dài hơn màn hình thì cuộn, không co các phần tử con (co lại làm chữ chồng lên nhau) */
+.cuon .unity-scroll-view__content-container > *,
+.danh-sach > *,
+.the,
+.dai-ban-moi > * {
+  flex-shrink: 0;
+}
+
 .nhan-phu {
   color: var(--chu-phu);
   font-size: 13px;
@@ -731,4 +739,38 @@
   margin: 12px 0 8px 0;
   white-space: normal;
   color: var(--nhan);
+}
+
+/* ------------------------------------------------ Bản mới, dùng ngoại tuyến, nhật ký */
+.dai-ban-moi {
+  flex-shrink: 0;
+  margin: 0 0 14px 0;
+  padding: 12px;
+  border-radius: 16px;
+  border-width: 1px;
+  border-color: var(--xanh);
+  background-color: var(--nen-the);
+}
+
+.dai-ban-moi--manh {
+  border-color: var(--nhan);
+}
+
+.chu-ban-moi {
+  color: var(--chu);
+  white-space: normal;
+}
+
+.the-ngoai-tuyen {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border-width: 1px;
+  border-color: var(--vien);
+  background-color: var(--nen-the);
+}
+
+.nut-gui-nhat-ky {
+  margin-top: 10px;
+  align-self: flex-start;
 }

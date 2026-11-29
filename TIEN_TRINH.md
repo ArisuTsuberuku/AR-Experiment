@@ -30,9 +30,25 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
     - Màn AR → **Thông tin**: dòng cuối có phiên bản app, nguồn danh mục, thời điểm cập nhật.
     - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
 15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần A chạy `firebase init hosting:github` trong `firebase/` và báo tên secret; phần B đồng ý lệnh tạo khoá ký và chỗ cất.
-16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần A (P7), B (P8), C (P9).
+16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần C và phần không cần khoá của A/B đã xong (29/11 11:45). Còn workflow Actions (chờ secret), khoá ký + trang `/app/` + GitHub Release (chờ khoá).
+17. **Thầy (chiều 29/11):** cài `work/build/ARLab.apk` (11:37, 37,0 MB, ký khoá debug). Thử thêm tab Đã tải → Tải tất cả → bật chế độ máy bay → mở mọi gói; Gửi nhật ký qua Zalo, mở tệp xem tiếng Việt có đọc được không.
 
 ## Nhật ký
+
+### 2026-11-29 (11:45) — Vận hành không phụ thuộc PC: phần C, phần không cần khoá của A và B (Claude Code)
+
+Theo phiếu `docs/handoff/2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md` (thầy: "làm nốt").
+
+Đã làm:
+
+- **C:** tab Đã tải có Tải tất cả (dung lượng, tiến trình), Xoá bộ nhớ đệm (hỏi lại), Gửi nhật ký. Log ra tệp xoay vòng 1 MB. Tệp nhật ký có thông tin máy, ARCore, nguồn danh mục, `baoCao()` video, 500 dòng log; Android 10+ ghi qua MediaStore rồi mở bảng chia sẻ.
+- **A:** `phat_hanh_goi.py --kiem-tra` cùng các quy tắc từ chối (tệp > 20 MB, bản nháp mới chưa `"publish": true`, mất mạng thì dừng) và 10 test.
+- **B:** build ký bằng khoá phát hành nếu có `keystore` + 2 biến môi trường, không có thì ký debug và cảnh báo to. Có `app.json` trên máy chủ; app hiện dải "Có bản mới".
+- Sửa lỗi phần tử con của danh sách cuộn bị co (chữ thẻ chồng nhau).
+
+Kiểm tra: test EditMode 36/36, `unittest` 10/10. Các bài kiểm Editor đều đạt; ảnh ở `work/logs/22-chup-*.png`. Build 0 lỗi, APK 37,0 MB, ký debug. `app.json` đã lên máy chủ.
+
+Chưa làm (chờ thầy ⏸): workflow GitHub Actions (cần secret từ `firebase init hosting:github`), tạo khoá ký, trang `/app/` có QR, `phat_hanh_app.ps1` + GitHub Release. Chưa thử trên SOG06 (máy không cắm).
 
 ### 2026-11-29 (11:15) — GĐ 5: Firebase `arlab-thi-nghiem`, app tải gói không cần cài lại (Claude Code)
 

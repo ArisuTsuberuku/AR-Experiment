@@ -24,6 +24,7 @@ public class GoiThiNghiem
     [NonSerialized] public string urlTrongApp;  // thư mục gói đóng sẵn trong APK nếu cùng phiên bản, ngược lại null
     [NonSerialized] public string thuMucDem;    // thư mục lưu gói trong máy (persistentDataPath/goi/<mã>/<phiên bản>)
     [NonSerialized] public bool canAppMoi;      // minAppVersion cao hơn app đang chạy
+    [NonSerialized] public long dungLuong;      // sizeBytes trong danh mục (byte)
     [NonSerialized] public string nhanMoi;      // "Mới" / "Bản cập nhật" khi chưa tải mô hình của phiên bản này
     [NonSerialized] public Texture2D anh;    // media/thumb.png (null nếu chưa có)
     [NonSerialized] public ThongSoThauKinh thauKinh;   // extras của nút ThauKinh trong GLB (null nếu không có)
@@ -45,7 +46,7 @@ public class ThongSoThauKinh { public float f_m, n, R_m, ban_kinh_kinh_m; }
 public static class KhoGoi
 {
     [Serializable] class DanhMuc { public string updatedAt; public MucDanhMuc[] experiments; }
-    [Serializable] class MucDanhMuc { public string id, version, minAppVersion, path; }
+    [Serializable] class MucDanhMuc { public string id, version, minAppVersion, path; public long sizeBytes; }
     [Serializable] class GltfJson { public GltfNut[] nodes; }
     [Serializable] class GltfNut { public string name; public ThongSoThauKinh extras; }
 
@@ -64,7 +65,7 @@ public static class KhoGoi
 
     public static string DuongDanThanhUrl(string p) => p.Contains("://") ? p.Replace('\\', '/') : new Uri(p).AbsoluteUri;
 
-    static async Task<byte[]> TaiMang(string url, Action<float> tienDo = null, int giay = 20)
+    public static async Task<byte[]> TaiMang(string url, Action<float> tienDo = null, int giay = 20)
     {
         using var req = UnityWebRequest.Get(url);
         req.timeout = giay;
@@ -164,6 +165,7 @@ public static class KhoGoi
                 g.thuMucDem = tam.thuMucDem;
                 g.urlTrongApp = tam.urlTrongApp;
                 g.canAppMoi = CanAppMoiHon(m.minAppVersion ?? g.minAppVersion);
+                g.dungLuong = m.sizeBytes;
                 g.nhanMoi = !g.CoMoHinh || g.DaTai ? null : DaCoBanKhac(g, trongApp) ? "Bản cập nhật" : "Mới";
                 ds.Add(g);
             }
@@ -171,6 +173,19 @@ public static class KhoGoi
         }
         Debug.Log($"ARLAB goi: {ds.Count} goi, nguon {NguonDanhMuc}");
         return ds.OrderBy(g => g.CoMoHinh ? 0 : 1).ToList();
+    }
+
+    /// <summary>Tải trước mô hình và ảnh của gói để dùng khi không có mạng.</summary>
+    public static async Task TaiTruoc(GoiThiNghiem g, Action<float> tienDo = null)
+    {
+        if (g.CoMoHinh) await LayTep(g, g.scene.staticModel, tienDo);
+        try { await LayTep(g, "media/thumb.png"); } catch (IOException) { }
+    }
+
+    /// <summary>Xoá mọi gói đã tải (gói đóng sẵn trong APK vẫn còn).</summary>
+    public static void XoaBoNhoDem()
+    {
+        if (Directory.Exists(ThuMucDem)) Directory.Delete(ThuMucDem, true);
     }
 
     public static async Task<Texture2D> NapAnh(GoiThiNghiem g)

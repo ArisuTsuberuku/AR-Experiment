@@ -26,6 +26,8 @@ Dự án: `unity/ARLab`. Chỉ mở từ `D:\Dev\AR-Experiment\unity\ARLab` (đ�
 | `Assets/Scripts/GocNhin.cs` | Hàm thuần: vị trí camera so với mô hình → góc nhìn `truoc / trai / phai / sau / tren` + độ (vùng đệm 10°) |
 | `Assets/Shaders/ChuPhang.shader` | Màu phẳng có che khuất cho vòng phương hướng và chữ nằm trên mặt bàn |
 | `Assets/Scripts/LinkYouTube.cs`, `KhoVideo5Goc.cs` | Tách mã YouTube từ link; lưu 5 mã theo thí nghiệm (PlayerPrefs), chuỗi cấu hình `ARLAB-V5`, chọn góc thay thế |
+| `Assets/Scripts/NhatKy.cs` | Log ra `persistentDataPath/logs/arlab.log` (xoay vòng 1 MB); "Gửi nhật ký": tệp `.txt` vào Tải xuống/AR Lab rồi mở bảng chia sẻ Android |
+| `Assets/Scripts/BanApp.cs` | Kênh cập nhật app: đọc `app.json` trên máy chủ, báo "Có bản …" |
 | `Assets/Scripts/LopVideo.cs` | Lớp video 5 góc: WebView chạy `phat5goc.html`, gọi `chonGoc` khi góc nhìn đổi |
 | `Assets/UI/ManHinhVideo5Goc.cs` | Màn nhập 5 link YouTube |
 | `Assets/Editor/ARLabSetup.cs` | Thiết lập Player, gán ARCore, gắn nền camera AR vào URP, chép gói thí nghiệm, giữ biến thể shader glTFast, dựng cảnh, build APK, tự kiểm tra. Có menu **AR Lab** khi mở Editor |
@@ -64,6 +66,23 @@ XR nạp theo yêu cầu (`Assets/Scripts/PhienAR.cs`): "Initialize XR on Startu
 Tự kiểm bằng dòng lệnh (`Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.<tên> -logFile work/logs/...`): `KiemTra` (nạp gói), `KiemTraTaiGoi` (tải gói từ máy chủ, cần `python tools/phat_hanh_goi.py` trước), `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` (ảnh vào `work/logs/`). Test EditMode: `unity test unity/ARLab --mode EditMode`.
 
 Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng cảnh** (để chép gói vào `StreamingAssets`), mở `Assets/Scenes/ARLab.unity`, bấm Play. Đặt cửa sổ Game theo khổ dọc (ví dụ 390 × 844). Kéo chuột để xoay, lăn chuột để phóng to; phím Esc thay nút Back.
+
+## Khoá ký
+
+Android chỉ cho cài đè khi bản mới ký **cùng khoá** với bản đang cài. Build đọc khoá phát hành như sau:
+
+- `config.local.json` (ở gốc repo, không vào git) có dòng `"keystore": "<đường dẫn tới arlab-release.jks>"`.
+- Mật khẩu đặt trong biến môi trường, không ghi vào tệp nào. Đặt một lần cho tài khoản Windows (mở lại PowerShell sau khi đặt):
+
+```powershell
+[Environment]::SetEnvironmentVariable("ARLAB_KS_PASS", "<mật khẩu kho khoá>", "User")
+```
+
+```powershell
+[Environment]::SetEnvironmentVariable("ARLAB_KEY_PASS", "<mật khẩu khoá arlab>", "User")
+```
+
+Thiếu một trong hai thì build vẫn chạy nhưng ký bằng **khoá debug của máy đang build**, log in khung `ARLAB_KY ... CANH BAO` và dòng `ARLAB_BUILD` ghi `ky KHOA DEBUG`. APK như vậy chỉ để thử: không cài đè được lên bản ký bằng khoá phát hành. Sau khi build, `ARLabSetup` xoá đường dẫn và mật khẩu khỏi PlayerSettings để không lọt vào `ProjectSettings.asset`.
 
 ## Cài lên điện thoại
 

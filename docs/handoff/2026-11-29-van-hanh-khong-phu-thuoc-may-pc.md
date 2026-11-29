@@ -57,7 +57,7 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 - [ ] Commit chỉ sửa `docs/` → workflow **không** chạy.
 - [ ] Commit tăng phiên bản gói thử → workflow xanh; `catalog.json` trên `arlab-thi-nghiem.web.app` đổi; app trên SOG06 (4G) thấy nhãn Cập nhật mà không cài lại.
 - [ ] Commit gói cố ý sai (thiếu `version`) → workflow đỏ, máy chủ giữ bản cũ.
-- [ ] Test của `phat_hanh_goi.py` đạt hết; secret không xuất hiện trong log Actions.
+- [ ] Test của `phat_hanh_goi.py` đạt hết (10/10 trên PC, 29/11); secret không xuất hiện trong log Actions.
 
 **Phần B**
 - [ ] `apksigner verify --print-certs` cho thấy chứng chỉ không phải `CN=Android Debug`; ghi vân tay SHA-256 vào mục 6.
@@ -66,7 +66,7 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 - [ ] Build lại lần 2 (hoặc ở máy khác nếu có) → cài **đè** lên bản trước được, dữ liệu trong app còn nguyên.
 
 **Phần C**
-- [ ] Trong Editor: log ghi ra tệp, vượt 1 MB thì xoay vòng; `ChupGiaoDien` chụp tab Đã tải và màn Thông tin.
+- [x] Trong Editor: log ghi ra tệp, vượt 1 MB thì xoay vòng; `ChupGiaoDien` chụp tab Đã tải và màn Thông tin.
 - [ ] Trên SOG06 (thầy thử): tải tất cả → bật chế độ máy bay → mở được mọi gói; Gửi nhật ký qua Zalo nhận được tệp đọc được tiếng Việt.
 
 ## 5. Ràng buộc
@@ -78,10 +78,42 @@ Gỡ hai chỗ đang buộc dự án vào máy HOANGLINH-PC: deploy Firebase b�
 
 ## 6. Kết quả (agent nhận ghi)
 
-- Tên GitHub secret:
-- Đã làm (A / B / C):
+- Tên GitHub secret: chưa có (thầy chưa chạy `firebase init hosting:github`).
+- Đã làm (Claude Code, 29/11, thầy bảo "làm nốt"):
+  - **C (đủ):**
+    - Tab Đã tải: "Tải tất cả (x MB)" hiện tiến trình từng gói, "Xoá bộ nhớ đệm" có hỏi lại, "Gửi nhật ký".
+    - `NhatKy`: log ra `persistentDataPath/logs/arlab.log`, quá 1 MB thì đổi thành `arlab.1.log`.
+    - "Gửi nhật ký" (ở tab Đã tải và màn Thông tin AR) tạo `ARLab-nhatky-<ngày giờ>.txt` gồm app, model máy, Android, RAM, trạng thái phiên ARCore, nguồn và ngày danh mục, `baoCao()` của lớp video nếu đang mở, 500 dòng log cuối. Tệp UTF-8 có BOM.
+    - **Khác phiếu:** Android 10+ ghi tệp vào Tải xuống/AR Lab qua MediaStore rồi chia sẻ `content://` đó (cách đã dùng cho ảnh chụp), không dùng FileProvider nên không phải thêm thư viện androidx. Android 8–9 gửi nội dung dạng chữ.
+  - **A (phần không cần secret):**
+    - `phat_hanh_goi.py` có `--kiem-tra`. Từ chối khi: thiếu `scene` / trường bắt buộc; sai dạng `x.y.z`; có tệp > 20 MB; cùng phiên bản mà nội dung khác; bản `draft` **mới** chưa có `"publish": true`.
+    - Cũng dừng khi không đọc được danh mục trên máy chủ (trước đây bỏ qua bước so phiên bản). Có `tools/test_phat_hanh_goi.py` (10 ca).
+    - `firebase/public/` chưa từng vào git (`firebase/.gitignore`). README ghi cách chạy tay và cách Rollback.
+    - **Chưa viết workflow** vì chưa có secret.
+  - **B (phần không cần khoá):**
+    - Build đọc `keystore` từ `config.local.json`, mật khẩu từ `ARLAB_KS_PASS` / `ARLAB_KEY_PASS`. Thiếu thì ký khoá debug, in khung cảnh báo `ARLAB_KY`, dòng `ARLAB_BUILD` ghi `ky KHOA DEBUG`. Build xong xoá đường dẫn và mật khẩu khỏi PlayerSettings.
+    - `tools/app.json` được chép lên máy chủ thành `/app.json` (no-cache). App đọc nó khi mở (giới hạn 5 s): có bản mới thì hiện dải "Có bản … — Tải về / Để sau"; dưới `toiThieu` thì viền cam, lời nhắc mạnh hơn, vẫn cho dùng. App đã ở 0.4.0 (mã 4) từ phiên C.
+    - **Chưa làm:** tạo khoá, trang `/app/` có QR, `tools/phat_hanh_app.ps1`, GitHub Release (đều cần khoá thật và một bản ký phát hành).
 - File sinh ra:
+  - `unity/ARLab/Assets/Scripts/NhatKy.cs`, `BanApp.cs`, `Assets/Editor/Tests/VanHanhTests.cs`.
+  - `tools/app.json`, `tools/test_phat_hanh_goi.py`.
+  - Sửa: `GoiThiNghiem.cs`, `LopVideo.cs`, `AppARLab.cs`, `ManHinhAR.cs`, `ARLab.uxml`, `ARLab.uss`, `ARLabSetup.cs`, `tools/phat_hanh_goi.py`, `firebase/firebase.json`, `firebase/README.md`, `unity/README.md`.
 - Kiểm tra đã chạy và kết quả:
-- Vân tay SHA-256 chứng chỉ phát hành:
-- Cách khôi phục khi mất máy PC:
+  - Test EditMode 36/36: thêm `BanApp.CanBao` và nhật ký xoay vòng (1,2 MB → có `arlab.1.log`, tệp hiện tại ≤ 1 MB, 3 dòng cuối đúng, báo cáo có `baoCao` và phiên bản app). `python -m unittest tools/test_phat_hanh_goi.py`: 10/10.
+  - `ChupGiaoDien`:
+    - `work/logs/22-chup-ban-moi.png`: `app.json` giả mã 5 trên máy chủ giả, dải "Có bản 0.4.1" hiện.
+    - `22-chup-da-tai.png`: tab Đã tải có 3 nút.
+    - `22-chup-thong-tin.png`: màn Thông tin AR có nút Gửi nhật ký, dòng "App AR Lab 0.4.0 · danh mục: máy chủ, cập nhật 2026-11-29 11:03".
+    - Sửa lỗi phần tử con trong danh sách cuộn bị co, làm chữ thẻ và dải bản mới chồng lên nhau.
+  - `KiemTra`, `KiemTraTaiGoi`, `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5` vẫn đạt.
+  - Build 0 lỗi, APK 37,0 MB, v0.4.0 (mã 4), **ký khoá debug** (chưa có khoá phát hành). `aapt`: ARCore `required`, không có depth, minSdk 26.
+  - `phat_hanh_goi.py --trien-khai`: 4 gói giữ nguyên, `app.json` lên máy chủ (mã 4 nên app 0.4.0 không báo).
+  - Chưa cài lên SOG06 (điện thoại không cắm). Thầy cài chiều 29/11.
+- Vân tay SHA-256 chứng chỉ phát hành: chưa có khoá.
+- Cách khôi phục khi mất máy PC: viết khi có khoá. Cần: tệp `arlab-release.jks` (bản sao OneDrive + nơi thứ 2), 2 mật khẩu trong trình quản lí mật khẩu, Unity 6000.6.9f1 + Android Build Support, repo này, `config.local.json` có `keystore`.
 - Chưa làm được / cần hỏi:
+  - ⏸ Phần A: thầy chạy `firebase init hosting:github` trong `firebase/` và báo tên secret.
+  - ⏸ Phần B: thầy duyệt lệnh `keytool` và chỗ cất khoá (đề xuất `D:\OneDrive\Khoa-ky\AR-Lab\arlab-release.jks`), tự nhập mật khẩu.
+  - Câu hỏi cho Cowork / thầy: trường `"publish": true` chưa có trong docs/05 (đổi schema ⏸). Hiện các gói nháp đã có trên máy chủ được giữ nguyên; chỉ phiên bản nháp **mới** mới cần cờ này.
+  - Quy tắc "cùng phiên bản mà nội dung khác" chỉ so `experiment.json` và tổng dung lượng. Nếu sửa GLB mà dung lượng không đổi thì không bắt được; cần so mã băm khi danh mục có trường đó (đổi schema ⏸).
+  - Gói thử `thu-phat-hanh` 0.0.1 còn trên máy chủ, chờ thầy thử rồi đồng ý gỡ.

@@ -194,9 +194,31 @@ public class LopVideo : MonoBehaviour
         sanSang = false;
     }
 
+    Action<string> choBaoCao;
+
+    /// <summary>Lấy baoCao() của trang phát (JSON) để gửi kèm nhật ký; trả null nếu không có trang đang chạy.</summary>
+    public void XinBaoCao(Action<string> xong)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (web != null && sanSang)
+        {
+            choBaoCao = xong;
+            web.EvaluateJS("Unity.call('baocao:' + baoCao())");
+            return;
+        }
+#endif
+        xong(null);
+    }
+
     void KhiTrangBao(string tin)
     {
-        if (tin == "san-sang")
+        if (tin.StartsWith("baocao:"))
+        {
+            var x = choBaoCao;
+            choBaoCao = null;
+            x?.Invoke(tin.Substring("baocao:".Length));
+        }
+        else if (tin == "san-sang")
         {
             sanSang = true;
             string k = gocChieu;

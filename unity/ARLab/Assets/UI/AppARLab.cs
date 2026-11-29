@@ -103,7 +103,7 @@ public class AppARLab : MonoBehaviour
         {
             goi = await KhoGoi.NapDanhMuc();
             foreach (var g in goi) await KhoGoi.NapAnh(g);
-            if (KhoGoi.NguonDanhMuc == KhoGoi.NguonMayChu) trangThai.AddToClassList("an");
+            if (KhoGoi.NguonDanhMuc == KhoGoi.NguonMayChu) { trangThai.AddToClassList("an"); KiemBanMoi(); }
             else trangThai.text = $"Không kết nối được máy chủ — đang dùng {KhoGoi.NguonDanhMuc}. Thí nghiệm chưa tải về thì cần có mạng.";
         }
         catch (Exception e)
@@ -112,6 +112,22 @@ public class AppARLab : MonoBehaviour
             Debug.LogError("ARLAB danh muc: " + e);
         }
         VeThuVien();
+    }
+
+    // Kênh cập nhật app (app.json trên máy chủ): có bản mới thì hiện dải "Có bản … — Tải về".
+    async void KiemBanMoi()
+    {
+        var t = await BanApp.Doc();
+        var bao = BanApp.CanBao(t, BanApp.MaDangChay());
+        if (bao == null) return;
+        var r = giaoDien.rootVisualElement;
+        var dai = r.Q("daiBanMoi");
+        r.Q<Label>("chuBanMoi").text = bao.Value.chu;
+        dai.EnableInClassList("dai-ban-moi--manh", bao.Value.manh);
+        dai.RemoveFromClassList("an");
+        r.Q<Button>("nutTaiBanMoi").clicked += () => Application.OpenURL(t.url);   // trình duyệt tải APK, Android tự hỏi quyền cài
+        r.Q<Button>("nutDeSauBanMoi").clicked += () => dai.AddToClassList("an");
+        Debug.Log($"ARLAB app: co ban {t.phienBan} (ma {t.maPhienBan}), dang chay ma {BanApp.MaDangChay()}");
     }
 
     void Update()
@@ -147,6 +163,7 @@ public class AppARLab : MonoBehaviour
                                 (tim.Length == 0 || g.title.IndexOf(tim, StringComparison.CurrentCultureIgnoreCase) >= 0))
                     .ToList();
         danhSach.Clear();
+        if (chiDaTai) danhSach.Add(TaoTheNgoaiTuyen());
         if (ds.Count == 0 && goi.Count > 0)
         {
             danhSach.Add(TaoNhan(chiDaTai ? "Chưa có thí nghiệm nào tải về máy." : "Không có thí nghiệm phù hợp.", "trang-thai"));
@@ -173,6 +190,83 @@ public class AppARLab : MonoBehaviour
             dem.AddToClassList("the--dem");
             luoi.Add(dem);
         }
+    }
+
+    // ------------------------------------------------------------------ Tab Đã tải: dùng ngoại tuyến, xoá bộ nhớ đệm, gửi nhật ký
+    bool dangTaiTatCa;
+
+    VisualElement TaoTheNgoaiTuyen()
+    {
+        var the = new VisualElement();
+        the.AddToClassList("the-ngoai-tuyen");
+        var chua = goi.Where(g => g.CoMoHinh && !g.canAppMoi && !g.DaTai).ToList();
+        float mb = chua.Sum(g => g.dungLuong) / 1048576f;
+        var tt = TaoNhan(chua.Count == 0 ? "Mọi thí nghiệm đã tải về máy: dùng được khi không có mạng."
+                                         : $"{chua.Count} thí nghiệm chưa tải, tổng {mb:0.0} MB.", "chu-huong-dan");
+        the.Add(tt);
+        var hang = new VisualElement();
+        hang.AddToClassList("hang-nut-video5");
+        the.Add(hang);
+
+        Button nutTai = null;
+        nutTai = new Button(async () =>
+        {
+            if (dangTaiTatCa) return;
+            dangTaiTatCa = true;
+            nutTai.SetEnabled(false);
+            try
+            {
+                for (int i = 0; i < chua.Count; i++)
+                {
+                    var g = chua[i];
+                    int thu = i + 1;
+                    await KhoGoi.TaiTruoc(g, p => tt.text = $"Đang tải {thu}/{chua.Count}: {g.title} — {p * 100f:0} %");
+                    g.nhanMoi = null;
+                    await KhoGoi.NapAnh(g);
+                }
+                Debug.Log($"ARLAB goi: tai truoc {chua.Count} goi");
+                VeThuVien();
+            }
+            catch (Exception e)
+            {
+                tt.text = "Tải chưa xong (cần mạng): " + e.Message;
+                nutTai.SetEnabled(true);
+            }
+            finally { dangTaiTatCa = false; }
+        }) { text = mb > 0f ? $"Tải tất cả ({mb:0.0} MB)" : "Tải tất cả" };
+        nutTai.AddToClassList("nut-phu");
+        nutTai.SetEnabled(chua.Count > 0);
+        hang.Add(nutTai);
+
+        var xacNhan = new VisualElement();
+        xacNhan.AddToClassList("hop-xac-nhan");
+        xacNhan.AddToClassList("an");
+        xacNhan.Add(TaoNhan("Xoá mọi thí nghiệm đã tải về máy? Gói có sẵn trong app vẫn còn; lần sau mở cần mạng để tải lại.", "chu-huong-dan"));
+        var hangXn = new VisualElement();
+        hangXn.AddToClassList("hang-nut-video5");
+        var nutXoaThat = new Button(async () =>
+        {
+            KhoGoi.XoaBoNhoDem();
+            Debug.Log("ARLAB goi: da xoa bo nho dem");
+            goi = await KhoGoi.NapDanhMuc();
+            foreach (var g in goi) await KhoGoi.NapAnh(g);
+            VeThuVien();
+        }) { text = "Xoá" };
+        nutXoaThat.AddToClassList("nut-phu");
+        var nutHuy = new Button(() => xacNhan.AddToClassList("an")) { text = "Huỷ" };
+        nutHuy.AddToClassList("nut-phu");
+        hangXn.Add(nutXoaThat);
+        hangXn.Add(nutHuy);
+        xacNhan.Add(hangXn);
+
+        var nutXoa = new Button(() => xacNhan.RemoveFromClassList("an")) { text = "Xoá bộ nhớ đệm" };
+        nutXoa.AddToClassList("nut-phu");
+        hang.Add(nutXoa);
+        var nutNhatKy = new Button(() => NhatKy.GuiCo(lopVideo, s => tt.text = s)) { text = "Gửi nhật ký" };
+        nutNhatKy.AddToClassList("nut-phu");
+        hang.Add(nutNhatKy);
+        the.Add(xacNhan);
+        return the;
     }
 
     VisualElement TaoThe(GoiThiNghiem g, bool lon)

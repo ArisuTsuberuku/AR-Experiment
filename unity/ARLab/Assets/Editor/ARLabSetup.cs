@@ -590,6 +590,34 @@ public static class ARLabSetup
             MoTaGiaoDien(doc.rootVisualElement, "thu vien");
             LuuAnh(rt, "18-chup-thu-vien.png");
 
+            {
+                const BindingFlags an0 = BindingFlags.NonPublic | BindingFlags.Instance;
+                // Dải "Có bản mới": app.json giả (mã 5) trên máy chủ giả file://
+                string thuApp = Path.Combine(RepoRoot, "work", "thu-app-json");
+                Directory.CreateDirectory(thuApp);
+                File.WriteAllText(Path.Combine(thuApp, "app.json"),
+                    "{\"phienBan\":\"0.4.1\",\"maPhienBan\":5,\"toiThieu\":3,\"url\":\"https://github.com/ArisuTsuberuku/AR-Experiment/releases\",\"ghiChu\":\"thử\"}");
+                string mayChuCu = KhoGoi.MayChu;
+                KhoGoi.MayChu = KhoGoi.DuongDanThanhUrl(thuApp);
+                typeof(AppARLab).GetMethod("KiemBanMoi", an0).Invoke(app, null);
+                await Awaitable.WaitForSecondsAsync(1.5f);
+                KhoGoi.MayChu = mayChuCu;
+                bool hienDai = !doc.rootVisualElement.Q("daiBanMoi").ClassListContains("an");
+                Debug.Log($"ARLAB_CHUP ban moi: dai {(hienDai ? "HIEN" : "khong hien")}, '{doc.rootVisualElement.Q<Label>("chuBanMoi").text}'");
+                if (!hienDai) throw new Exception("app.json ma 5 nhung khong hien dai Co ban moi");
+                LuuAnh(rt, "22-chup-ban-moi.png");
+                doc.rootVisualElement.Q("daiBanMoi").AddToClassList("an");
+
+                // Tab Đã tải: Tải tất cả / Xoá bộ nhớ đệm / Gửi nhật ký
+                typeof(AppARLab).GetField("chiDaTai", an0).SetValue(app, true);
+                typeof(AppARLab).GetMethod("VeThuVien", an0).Invoke(app, null);
+                await Awaitable.WaitForSecondsAsync(0.5f);
+                MoTaGiaoDien(doc.rootVisualElement, "da tai");
+                LuuAnh(rt, "22-chup-da-tai.png");
+                typeof(AppARLab).GetField("chiDaTai", an0).SetValue(app, false);
+                typeof(AppARLab).GetMethod("VeThuVien", an0).Invoke(app, null);
+            }
+
             var goi = (System.Collections.IList)typeof(AppARLab).GetField("goi", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(app);
             if (goi.Count > 0)
             {
@@ -656,6 +684,10 @@ public static class ARLabSetup
                 typeof(ManHinhAR).GetMethod("TachRoi", an).Invoke(man, null);   // chú thích + vòng phương hướng đã bật sẵn khi đặt
                 await Awaitable.WaitForSecondsAsync(1.5f);
                 LuuAnh(rt, "18-chup-ar-tach-roi.png");
+                typeof(ManHinhAR).GetMethod("HienThongTin", an).Invoke(man, null);
+                await Awaitable.WaitForSecondsAsync(0.5f);
+                LuuAnh(rt, "22-chup-thong-tin.png");
+                Debug.Log("ARLAB_CHUP thong tin: '" + doc.rootVisualElement.Q<Label>("noiDungBang").text.Replace('\n', '|') + "'");
                 Debug.Log("ARLAB_CHUP nhan: " + string.Join("; ", doc.rootVisualElement.Query<Label>(className: "nhan-bo-phan").ToList()
                     .Select(l => $"{l.text}@{l.resolvedStyle.left:0},{l.resolvedStyle.top:0} {l.resolvedStyle.width:0}x{l.resolvedStyle.height:0} hien={l.resolvedStyle.display}")));
                 man.Dong();
@@ -1168,7 +1200,54 @@ public static class ARLabSetup
     }
 
     // ------------------------------------------------------------------ Build
+    [Serializable] class CauHinhMay { public string keystore; }
+
+    // Khoá ký phát hành: đường dẫn trong config.local.json ("keystore"), mật khẩu trong biến môi trường ARLAB_KS_PASS / ARLAB_KEY_PASS.
+    // Thiếu thì ký bằng khoá debug của máy này (vẫn build thử được) và cảnh báo: APK như vậy không cài đè được bản ký bằng khoá phát hành.
+    static bool DatKhoaKy()
+    {
+        string cfg = Path.Combine(RepoRoot, "config.local.json");
+        string ks = File.Exists(cfg) ? JsonUtility.FromJson<CauHinhMay>(File.ReadAllText(cfg)).keystore : null;
+        string mkKho = Environment.GetEnvironmentVariable("ARLAB_KS_PASS"), mkKhoa = Environment.GetEnvironmentVariable("ARLAB_KEY_PASS");
+        if (string.IsNullOrEmpty(ks) || !File.Exists(ks) || string.IsNullOrEmpty(mkKho) || string.IsNullOrEmpty(mkKhoa))
+        {
+            PlayerSettings.Android.useCustomKeystore = false;
+            string thieu = string.IsNullOrEmpty(ks) ? "chua co \"keystore\" trong config.local.json" : !File.Exists(ks) ? "khong thay tep khoa " + ks : "chua dat bien moi truong ARLAB_KS_PASS / ARLAB_KEY_PASS";
+            Debug.LogWarning(string.Join("\n",
+                "ARLAB_KY ==================== CANH BAO ====================",
+                "ARLAB_KY APK NAY KY BANG KHOA DEBUG CUA MAY NAY (" + thieu + ").",
+                "ARLAB_KY Chi de thu: khong cai de duoc len ban ky bang khoa phat hanh. Xem unity/README.md muc Khoa ky.",
+                "ARLAB_KY ======================================================"));
+            return false;
+        }
+        PlayerSettings.Android.useCustomKeystore = true;
+        PlayerSettings.Android.keystoreName = ks;
+        PlayerSettings.Android.keystorePass = mkKho;
+        PlayerSettings.Android.keyaliasName = "arlab";
+        PlayerSettings.Android.keyaliasPass = mkKhoa;
+        Debug.Log("ARLAB_KY ky bang khoa phat hanh " + Path.GetFileName(ks));
+        return true;
+    }
+
+    // Không để đường dẫn khoá, mật khẩu lại trong ProjectSettings (repo công khai).
+    static void BoKhoaKy()
+    {
+        PlayerSettings.Android.useCustomKeystore = false;
+        PlayerSettings.Android.keystoreName = "";
+        PlayerSettings.Android.keystorePass = "";
+        PlayerSettings.Android.keyaliasName = "";
+        PlayerSettings.Android.keyaliasPass = "";
+        AssetDatabase.SaveAssets();
+    }
+
     static int BuildApk()
+    {
+        bool khoaPhatHanh = DatKhoaKy();
+        try { return BuildApkVoiKhoa(khoaPhatHanh); }
+        finally { BoKhoaKy(); }
+    }
+
+    static int BuildApkVoiKhoa(bool khoaPhatHanh)
     {
         string apk = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../work/build/ARLab.apk"));
         Directory.CreateDirectory(Path.GetDirectoryName(apk));
@@ -1185,7 +1264,7 @@ public static class ARLabSetup
             options = BuildOptions.None,
         });
         var s = report.summary;
-        Debug.Log($"ARLAB_BUILD {s.result} | {s.totalSize / 1048576f:0.0} MB | loi {s.totalErrors} | canh bao {s.totalWarnings} | {s.totalTime} | {apk}");
+        Debug.Log($"ARLAB_BUILD {s.result} | {s.totalSize / 1048576f:0.0} MB | loi {s.totalErrors} | canh bao {s.totalWarnings} | {s.totalTime} | ky {(khoaPhatHanh ? "khoa phat hanh" : "KHOA DEBUG")} | {apk}");
         return s.result == BuildResult.Succeeded ? 0 : 1;
     }
 

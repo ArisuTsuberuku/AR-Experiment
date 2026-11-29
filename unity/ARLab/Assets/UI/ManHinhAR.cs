@@ -114,6 +114,7 @@ public class ManHinhAR : MonoBehaviour
         goc.Q<Button>("nutChup").clicked += () => StartCoroutine(Chup());
         goc.Q<Button>("nutThongTin").clicked += HienThongTin;
         goc.Q<Button>("nutDongBang").clicked += () => bangDuoi.AddToClassList("an");
+        goc.Q<Button>("nutGuiNhatKy").clicked += () => NhatKy.GuiCo(lopVideo, s => chip.text = s);
 
         // mọi lần chạm vào màn hình đều tính là "có thao tác"
         man.RegisterCallback<PointerDownEvent>(_ => lanChamCuoi = Time.unscaledTime, TrickleDown.TrickleDown);
@@ -595,10 +596,12 @@ public class ManHinhAR : MonoBehaviour
         dong.Add($"Gói {goi.version} · App AR Lab {Application.version} · danh mục: {KhoGoi.NguonDanhMuc ?? "chưa nạp"}" +
                  (KhoGoi.NgayDanhMuc != null ? $", cập nhật {KhoGoi.NgayDanhMuc}" : "") + ".");
         HienBang(goi.title, string.Join("\n", dong));
+        goc.Q("nutGuiNhatKy").RemoveFromClassList("an");   // chỉ màn Thông tin có nút này
     }
 
     void HienBang(string tieuDe, string noiDung)
     {
+        goc.Q("nutGuiNhatKy").AddToClassList("an");
         tieuDeBang.text = tieuDe;
         noiDungBang.text = noiDung;
         bangDuoi.RemoveFromClassList("an");

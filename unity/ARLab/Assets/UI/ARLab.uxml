@@ -5,6 +5,13 @@
       <ui:ScrollView name="cuonThuVien" class="cuon" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
         <ui:Label text="AR Lab" class="nhan-phu" />
         <ui:Label text="Thí nghiệm Vật lí" class="tieu-de" />
+        <ui:VisualElement name="daiBanMoi" class="dai-ban-moi an">
+          <ui:Label name="chuBanMoi" class="chu-ban-moi" />
+          <ui:VisualElement class="hang-nut-video5">
+            <ui:Button name="nutTaiBanMoi" text="Tải về" class="nut-phu" />
+            <ui:Button name="nutDeSauBanMoi" text="Để sau" class="nut-phu" />
+          </ui:VisualElement>
+        </ui:VisualElement>
         <ui:TextField name="oTim" class="o-tim" placeholder-text="Tìm thí nghiệm…" />
         <ui:VisualElement name="dongChip" class="dong-chip" />
         <ui:Label name="trangThai" text="Đang nạp danh sách thí nghiệm…" class="trang-thai" />
@@ -71,6 +78,7 @@
             <ui:Button name="nutDongBang" text="×" class="nut-dong-bang" />
           </ui:VisualElement>
           <ui:Label name="noiDungBang" class="chu-huong-dan" />
+          <ui:Button name="nutGuiNhatKy" text="Gửi nhật ký" class="nut-phu nut-gui-nhat-ky an" />
         </ui:VisualElement>
         <ui:VisualElement name="thanhCongCu" class="thanh-cong-cu an">
           <ui:Button name="nutDoiCho" text="Dời chỗ" class="nut-cong-cu" />
