@@ -20,8 +20,25 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 8. **Claude Code:** viết `pipeline/` cho 1 máy quay theo spec (GĐ 2).
 9. **Thầy:** cài ffmpeg và `pip install scipy pandas` (GĐ 2).
 10. **Thầy quyết định ⏸:** dự án Firebase tạo mới hay dùng chung; repo công khai hay riêng tư.
+11. **Thầy:** tải lại gói thử `phat5goc.html` + 5 video `AR-Lab_test-dong-bo_*.mp4` (chat Cowork 27/11) vào `tools/video-5-goc/`; tải 5 video lên YouTube (Không công khai, cho nhúng); quyết nơi đặt trang phát ⏸.
+12. **Claude Code:** phiên A — sửa góc nhìn theo phiếu v0.3 phần A (prompt P1 trong `docs/reports/2026-11-29-phuong-huong-video-5-goc-va-quy-trinh.md`).
+13. **Claude Code:** phiên B — 5 ô link YouTube + lớp video theo phiếu v0.3b (prompt P2).
 
 ## Nhật ký
+
+### 2026-11-29 (09:50) — Phương hướng app tạm 5 video, hướng dài hạn, quy trình + prompt mẫu (Cowork)
+
+Thầy hướng dẫn yêu cầu (29/11): tạm làm app với video thử, **5 ô điền link YouTube**, điền xong thì đi quanh / xoay là đổi video. Thầy Linh đề xuất hướng dài hạn: sửa lỗi chạm làm reset hướng mô hình; dựng lại thông số → 3D + hoạt ảnh, video các góc chạy song song; đứng đúng chỗ máy quay thì chồng video lên vật AR; chuẩn quay có mốc vỗ tay / LED, cùng fps (ưu tiên 120 fps).
+
+Đã làm:
+
+- Chép vào repo báo cáo và phiếu soạn ngày 27/11 trên máy MSI (trước đó chưa có trên máy này): `docs/reports/2026-11-27-phan-hoi-thay-goc-nhin-va-5-video.md`, `docs/handoff/2026-11-27-app-v03-goc-nhin-va-video-tham-chieu.md` (thêm ghi chú: mục B6 được thay bằng phiếu v0.3b).
+- Báo cáo mới `docs/reports/2026-11-29-phuong-huong-video-5-goc-va-quy-trinh.md`: app tạm chia 2 phiên (A góc nhìn, B 5 ô link + WebView); đề xuất ghép 5 video thành 1 video lưới để đồng bộ tuyệt đối; cách chồng video đúng chỗ máy quay ("màn chiếu ảo", chỉ cần trùng vị trí); chuẩn quay nhiều máy; lộ trình nhánh video V0–V5; quy trình Cowork ↔ Claude Code; prompt mẫu P0–P5.
+- Phiếu mới `docs/handoff/2026-11-29-app-v03b-5-o-link-youtube.md`.
+
+Phát hiện: gói thử `phat5goc.html` + 5 video `AR-Lab_test-dong-bo_*.mp4` (27/11) **không có trên máy** → cần tải lại vào `tools/video-5-goc/`, nếu không Claude Code viết lại theo đặc tả (prompt P2).
+
+Chưa commit (để phiên Claude Code kế tiếp commit cùng).
 
 ### 2026-11-16 (03:00) — App v0.2 bước 3/3 xong: thanh công cụ AR, thấu kính 2 cụm, kính khúc xạ, ánh sáng + bóng (Claude Code)
 
