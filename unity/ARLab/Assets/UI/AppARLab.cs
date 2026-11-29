@@ -31,6 +31,8 @@ public class AppARLab : MonoBehaviour
     readonly List<Button> chips = new List<Button>();
     readonly List<Button> tabs = new List<Button>();
     string chuDe;
+    bool chiDaTai;   // tab "Đã tải": chỉ hiện gói mở được khi không có mạng
+    readonly List<Label> tabDuoi = new List<Label>();
 
     List<GoiThiNghiem> goi = new List<GoiThiNghiem>();
     GoiThiNghiem dangXem;
@@ -72,6 +74,12 @@ public class AppARLab : MonoBehaviour
             tabs[i].clicked += () => ChonTab(k);
         }
         r.Q<Button>("nutQuayLai").clicked += VeManThuVien;
+        tabDuoi.AddRange(r.Query<Label>(className: "tab-duoi").ToList());
+        for (int i = 0; i < 2; i++)   // "Thư viện", "Đã tải"; "Bài học" chưa có
+        {
+            bool daTai = i == 1;
+            tabDuoi[i].RegisterCallback<ClickEvent>(_ => { chiDaTai = daTai; VeThuVien(); });
+        }
 
         nutAR = r.Q<Button>("nutAR");
         nutAR.SetEnabled(false);
@@ -95,7 +103,8 @@ public class AppARLab : MonoBehaviour
         {
             goi = await KhoGoi.NapDanhMuc();
             foreach (var g in goi) await KhoGoi.NapAnh(g);
-            trangThai.AddToClassList("an");
+            if (KhoGoi.NguonDanhMuc == KhoGoi.NguonMayChu) trangThai.AddToClassList("an");
+            else trangThai.text = $"Không kết nối được máy chủ — đang dùng {KhoGoi.NguonDanhMuc}. Thí nghiệm chưa tải về thì cần có mạng.";
         }
         catch (Exception e)
         {
@@ -125,20 +134,22 @@ public class AppARLab : MonoBehaviour
         manChiTiet.AddToClassList("an");
         manThuVien.RemoveFromClassList("an");
         xem3D.Hien(false);
+        VeThuVien();   // nhãn "Mới" / "Đã tải" có thể đổi sau khi vừa tải mô hình
     }
 
     void VeThuVien()
     {
         foreach (var c in chips) c.EnableInClassList("chip--chon", (string)c.userData == chuDe);
+        for (int i = 0; i < tabDuoi.Count; i++) tabDuoi[i].EnableInClassList("tab-duoi--chon", i == (chiDaTai ? 1 : 0));
 
         string tim = oTim.value?.Trim() ?? "";
-        var ds = goi.Where(g => (chuDe == null || g.subject?.topic == chuDe) &&
+        var ds = goi.Where(g => (chuDe == null || g.subject?.topic == chuDe) && (!chiDaTai || (g.CoMoHinh && g.DaTai)) &&
                                 (tim.Length == 0 || g.title.IndexOf(tim, StringComparison.CurrentCultureIgnoreCase) >= 0))
                     .ToList();
         danhSach.Clear();
         if (ds.Count == 0 && goi.Count > 0)
         {
-            danhSach.Add(TaoNhan("Không có thí nghiệm phù hợp.", "trang-thai"));
+            danhSach.Add(TaoNhan(chiDaTai ? "Chưa có thí nghiệm nào tải về máy." : "Không có thí nghiệm phù hợp.", "trang-thai"));
             return;
         }
 
@@ -184,8 +195,17 @@ public class AppARLab : MonoBehaviour
             the.AddToClassList("the--sap-co");
             anh.Add(TaoNhan("Sắp có", "nhan-sap-co"));
         }
-        else if (g.status == "draft")
-            anh.Add(TaoNhan("Bản nháp", "nhan-nhap"));
+        else if (g.canAppMoi)
+        {
+            the.SetEnabled(false);
+            the.AddToClassList("the--sap-co");
+            anh.Add(TaoNhan("Cần cập nhật app", "nhan-sap-co"));
+        }
+        else
+        {
+            if (g.status == "draft") anh.Add(TaoNhan("Bản nháp", "nhan-nhap"));
+            if (g.nhanMoi != null) anh.Add(TaoNhan(g.nhanMoi, "nhan-moi"));
+        }
         return the;
     }
 
@@ -219,7 +239,10 @@ public class AppARLab : MonoBehaviour
         hop.SetParent(gocMoHinh, false);
         try
         {
-            var imp = await KhoGoi.NapMoHinh(g, hop);
+            var imp = await KhoGoi.NapMoHinh(g, hop, tienDo: p =>
+            {
+                if (luot == luotNap) dangNap.text = $"Đang tải mô hình… {p * 100f:0} %";
+            });
             if (luot != luotNap)   // người dùng đã rời màn này trong lúc nạp
             {
                 Destroy(hop.gameObject);
@@ -240,7 +263,9 @@ public class AppARLab : MonoBehaviour
         }
         catch (Exception e)
         {
-            if (luot == luotNap) dangNap.text = "Không nạp được mô hình. " + e.Message;
+            if (luot == luotNap)
+                dangNap.text = g.DaTai ? "Không nạp được mô hình. " + e.Message
+                                       : "Chưa tải được mô hình: cần kết nối mạng ở lần mở đầu tiên. " + e.Message;
             Debug.LogError("ARLAB mo hinh " + g.id + ": " + e);
         }
     }

@@ -592,6 +592,8 @@ public class ManHinhAR : MonoBehaviour
                      "Nhìn qua kính: vật ở xa hơn tiêu cự cho ảnh ngược chiều; vật đặt gần kính hơn tiêu cự cho ảnh cùng chiều, to hơn.");
         if (!string.IsNullOrEmpty(goi.provenance?.scaleSource)) dong.Add("Kích thước: " + goi.provenance.scaleSource);
         if (goi.status == "draft") dong.Add("Gói bản nháp: số đo chưa kiểm.");
+        dong.Add($"Gói {goi.version} · App AR Lab {Application.version} · danh mục: {KhoGoi.NguonDanhMuc ?? "chưa nạp"}" +
+                 (KhoGoi.NgayDanhMuc != null ? $", cập nhật {KhoGoi.NgayDanhMuc}" : "") + ".");
         HienBang(goi.title, string.Join("\n", dong));
     }
 

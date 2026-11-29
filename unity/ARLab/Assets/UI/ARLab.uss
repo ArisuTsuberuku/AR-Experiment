@@ -195,6 +195,16 @@
   color: var(--nhan);
 }
 
+.nhan-moi {
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  background-color: var(--xanh);
+  color: var(--nen);
+  align-self: flex-start;
+}
+
 .the--sap-co {
   opacity: 0.55;
 }
@@ -638,6 +648,13 @@
 
 .hang-video5 {
   margin-top: 14px;
+  flex-shrink: 0;   /* bàn phím hiện thì danh sách thêm khoảng trống cuối: không để tiêu đề hàng bị co mất */
+}
+
+.dau-hang-video5,
+.duoi-hang-video5,
+.cuon-video5 .unity-scroll-view__content-container > * {
+  flex-shrink: 0;
 }
 
 .dau-hang-video5 {

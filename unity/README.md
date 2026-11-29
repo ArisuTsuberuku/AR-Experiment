@@ -14,7 +14,7 @@ Dự án: `unity/ARLab`. Chỉ mở từ `D:\Dev\AR-Experiment\unity\ARLab` (đ�
 
 | File | Việc |
 |---|---|
-| `Assets/Scripts/GoiThiNghiem.cs` | Lớp nạp gói `KhoGoi`: đọc `catalog.json` → `experiment.json` → `media/thumb.png` → `model/scene.glb` (glTFast, lúc chạy). Mọi file tải qua `UnityWebRequest` từ địa chỉ gốc `KhoGoi.Goc`; GĐ 5 chỉ cần đổi `Goc` sang URL máy chủ |
+| `Assets/Scripts/GoiThiNghiem.cs` | Lớp nạp gói `KhoGoi`: danh mục lấy từ Firebase (`https://arlab-thi-nghiem.web.app`) → bản lưu lần trước → bản đóng sẵn trong APK. Tệp của gói lấy từ bộ nhớ đệm (`persistentDataPath/goi/<mã>/<phiên bản>/`) → APK nếu cùng phiên bản → tải từ máy chủ rồi lưu. Nhãn Mới / Bản cập nhật / Cần cập nhật app |
 | `Assets/Scripts/XemMoHinh3D.cs` | Xem 3D bằng camera thường: kéo để xoay, chụm hoặc lăn chuột để phóng to; có giới hạn góc và khoảng cách |
 | `Assets/Scripts/BangTenBoPhan.cs` | Tên hiển thị của bộ phận theo tên nút GLB (tạm đặt trong app, định dạng gói chưa có trường này) |
 | `Assets/UI/` | Giao diện UI Toolkit: `ARLab.uxml`, `ARLab.uss`, theme `ARLab.tss`, `AppARLab.cs`; phông Be Vietnam Pro (OFL) trong `Fonts/` |
@@ -61,7 +61,7 @@ XR nạp theo yêu cầu (`Assets/Scripts/PhienAR.cs`): "Initialize XR on Startu
 
 ## Thử trong Editor
 
-Tự kiểm bằng dòng lệnh (`Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.<tên> -logFile work/logs/...`): `KiemTra` (nạp gói), `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` (ảnh vào `work/logs/`). Test EditMode: `unity test unity/ARLab --mode EditMode`.
+Tự kiểm bằng dòng lệnh (`Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.<tên> -logFile work/logs/...`): `KiemTra` (nạp gói), `KiemTraTaiGoi` (tải gói từ máy chủ, cần `python tools/phat_hanh_goi.py` trước), `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` (ảnh vào `work/logs/`). Test EditMode: `unity test unity/ARLab --mode EditMode`.
 
 Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng cảnh** (để chép gói vào `StreamingAssets`), mở `Assets/Scenes/ARLab.unity`, bấm Play. Đặt cửa sổ Game theo khổ dọc (ví dụ 390 × 844). Kéo chuột để xoay, lăn chuột để phóng to; phím Esc thay nút Back.
 
@@ -73,9 +73,9 @@ Mở dự án, chạy menu **AR Lab → 1. Thiết lập dự án và dựng c�
 
 Không có cáp: chép `ARLab.apk` sang điện thoại (Zalo, Drive…) rồi mở để cài, cho phép "cài ứng dụng không rõ nguồn".
 
-## Giới hạn của bản 0.3.0
+## Giới hạn của bản 0.4.0
 
-- Gói thí nghiệm đóng sẵn trong APK (`StreamingAssets`). Tải gói từ Firebase (không cài lại app) là việc của GĐ 5.
+- Gói mới tải từ Firebase, không cài lại app (GĐ 5). APK vẫn đóng sẵn các gói lúc build để lần đầu mở không cần mạng. Gói tải về dùng vật liệu glTFast có tổ hợp shader khác các gói đóng sẵn thì có thể hiện sai màu (biến thể shader chỉ giữ theo gói lúc build).
 - Kính khúc xạ dùng một khoảng cách nền cho cả mặt kính: đo bằng raycast tới mặt phẳng AR phía sau kính, không có thì giả định 1,5 m. Không làm nhoè, không tán sắc, chưa có lớp phủ tia sáng.
 - Video 5 góc cần WebView của Android: trong Editor chỉ có khung giữ chỗ và log `ARLAB_VIDEO5 chonGoc(...)`. Chưa có nơi đặt trang https: app nạp trang bằng `LoadHTML` với `baseUrl` `https://arlab.invalid/`, YouTube có thể báo lỗi 153.
 - Kích thước mô hình là ước lượng (đường kính đáy đế 12 cm), chưa đo.

@@ -19,12 +19,46 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 7. **Thầy + Cowork:** quay thử rơi tự do bằng 1 điện thoại, chép vào `02_Video_Goc/roi-tu-do/<ngày>_1/` kèm `ghi-chu.md`; Cowork viết `docs/specs/roi-tu-do.md`.
 8. **Claude Code:** viết `pipeline/` cho 1 máy quay theo spec (GĐ 2).
 9. **Thầy:** cài ffmpeg và `pip install scipy pandas` (GĐ 2).
-10. **Thầy quyết định ⏸:** dự án Firebase tạo mới hay dùng chung; repo công khai hay riêng tư.
-11. **Thầy:** tải 5 video thử `work/video-5-goc-thu/AR-Lab_test-dong-bo_*.mp4` (Claude Code dựng lại 29/11; trang `phat5goc.html` đã viết lại trong `tools/video-5-goc/`) lên YouTube (Không công khai, cho nhúng). Nơi đặt trang phát ⏸ chỉ cần quyết nếu app báo lỗi 153.
+10. **Thầy quyết định ⏸:** repo công khai hay riêng tư. (Firebase: đã chọn dự án mới `arlab-thi-nghiem`, 29/11.)
+11. **Thầy:** tải 5 video thử `work/video-5-goc-thu/AR-Lab_test-dong-bo_*.mp4` (Claude Code dựng lại 29/11; trang `phat5goc.html` đã viết lại trong `tools/video-5-goc/`) lên YouTube (Không công khai, cho nhúng). Trang phát đã đặt trên `https://arlab-thi-nghiem.web.app/phat5goc.html`.
 12. **Thầy:** cài `work/build/ARLab.apk` (29/11, bản v0.3 phần A, 35,6 MB). Trên SOG06, đi một vòng 360° quanh đèn sợi đốt: chip "Đang nhìn" phải đổi Trước → Trái → Sau → Phải và mô hình đứng yên. Thử thêm Dời chỗ, Xoay tay, chạm ngắn khi đi vòng; quan sát chip đỏ "Mất định vị" khi đi qua chỗ bàn trơn. Ghi kết quả vào mục 6 phiếu v0.3.
-13. **Thầy:** APK v0.3.0 đã cài trên SOG06 (29/11 10:42). Mở thí nghiệm → **Video 5 góc** → dán 5 link → Lưu. Thử ở Xem 3D (kéo xoay) và AR (đi vòng): video phải đổi theo góc, đồng hồ trên hình không về 0. Báo lại: có lỗi 153 không, máy có giật / nóng không. Ghi vào mục 6 phiếu v0.3b.
+13. **Thầy:** (APK hiện tại là v0.4.0, xem mục 14.) Mở thí nghiệm → **Video 5 góc** → dán 5 link → Lưu. Thử ở Xem 3D (kéo xoay) và AR (đi vòng): video phải đổi theo góc, đồng hồ trên hình không về 0. Báo lại: có lỗi 153 không, máy có giật / nóng không. Ghi vào mục 6 phiếu v0.3b.
+14. **Thầy:** cài `work/build/ARLab.apk` v0.4.0 (29/11 11:15; bản trên máy lúc 11:02 chưa có dòng nguồn danh mục ở màn Thông tin) rồi thử GĐ 5 theo báo cáo `2026-11-29-van-hanh-lien-tuc-sau-firebase.md` mục 5a:
+    - Bật **4G, tắt wifi**, mở app: thẻ "Gói thử phát hành" có nhãn **Mới**; mở được.
+    - Báo Claude Code để nâng gói thử lên 0.0.2. Mở lại app (không cài lại): nhãn **Bản cập nhật**.
+    - Bật chế độ máy bay: dòng "Không kết nối được máy chủ — đang dùng bản lưu trong máy", mở được các gói đã tải.
+    - Màn AR → **Thông tin**: dòng cuối có phiên bản app, nguồn danh mục, thời điểm cập nhật.
+    - Sau khi thử xong: đồng ý gỡ gói thử `thu-phat-hanh` khỏi máy chủ ⏸.
+15. **Thầy ⏸ (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`):** phần A chạy `firebase init hosting:github` trong `firebase/` và báo tên secret; phần B đồng ý lệnh tạo khoá ký và chỗ cất.
+16. **Claude Code:** phiếu vận hành không phụ thuộc PC: phần A (P7), B (P8), C (P9).
 
 ## Nhật ký
+
+### 2026-11-29 (11:15) — GĐ 5: Firebase `arlab-thi-nghiem`, app tải gói không cần cài lại (Claude Code)
+
+Thầy chọn Firebase Hosting, dự án mới (29/11).
+
+Đã làm:
+
+- Tạo dự án Firebase `arlab-thi-nghiem` ("AR Lab", gói Spark). Tạo `firebase/firebase.json`: `catalog.json` và `phat5goc.html` không lưu đệm; thư mục `<mã>/<phiên bản>/` lưu đệm 1 năm. Thêm `.firebaserc`.
+- `tools/phat_hanh_goi.py`: kiểm gói, dựng `firebase/public/` (không vào git), `--trien-khai` thì deploy rồi tải lại để đối chiếu. Dừng khi phiên bản đã phát hành mà nội dung khác.
+- Đã phát hành 4 gói (3 gói thật và gói thử `thu-phat-hanh` 0.0.1) cùng trang phát video. `cau-hinh-video.json` trỏ tới `https://arlab-thi-nghiem.web.app/phat5goc.html`, hết nguy cơ lỗi 153 do nạp từ tệp nội bộ.
+- App (`KhoGoi`):
+  - Danh mục lấy từ máy chủ → bản lưu trong máy → bản đóng sẵn trong APK. Tệp gói lấy từ bộ nhớ đệm → APK cùng phiên bản → tải rồi lưu (ghi qua tệp tạm).
+  - Nhãn Mới / Bản cập nhật / Cần cập nhật app; tab Đã tải; % tải mô hình; báo khi không có mạng. Màn Thông tin hiện phiên bản app, nguồn và thời điểm danh mục.
+  - App 0.4.0 (mã 4).
+- Sửa ô nhập link bị đè nhãn khi bàn phím hiện (thầy gửi ảnh từ SOG06).
+
+Kiểm tra:
+
+- `KiemTraTaiGoi`: `ARLAB_TAIGOI OK`. Máy chủ giả: máy mới tải về; phát hành thêm gói thì thấy và mở được, không build lại; tăng phiên bản thì có nhãn Bản cập nhật; gói cần app mới thì báo; mất mạng thì dùng bản lưu. Máy chủ Firebase thật: tải đủ, gói thử có nhãn Mới.
+- Test EditMode 34/34. `KiemTra`, `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` đạt.
+- Build 0 lỗi, APK 35,7 MB, v0.4.0. `aapt`: ARCore `required`, không có depth, minSdk 26.
+- Trên SOG06 (bản 11:02, wifi): log "ARLAB goi: 3 goi, nguon máy chủ". Sau đó điện thoại ngắt kết nối USB, nên chưa thử nhãn Mới / Cập nhật, 4G và chế độ máy bay trên máy (mục Tiếp 14).
+
+Chưa làm: GitHub Actions, khoá ký, kênh cập nhật app, tải tất cả để dùng ngoại tuyến, gửi nhật ký (phiếu `2026-11-29-van-hanh-khong-phu-thuoc-may-pc.md`).
+
+Rủi ro: gói tải về có vật liệu khác tổ hợp shader của các gói lúc build thì có thể hiện sai màu (biến thể shader glTFast chỉ giữ theo gói lúc build).
 
 ### 2026-11-29 (10:50) — App v0.3b: 5 ô link YouTube, lớp video chọn theo góc nhìn (Claude Code)
 

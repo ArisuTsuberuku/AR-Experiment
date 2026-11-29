@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "0.1",
+  "id": "thu-phat-hanh",
+  "title": "Gói thử phát hành (sẽ gỡ)",
+  "subject": {
+    "grades": [
+      9
+    ],
+    "topic": "dien-hoc"
+  },
+  "version": "0.0.1",
+  "status": "draft",
+  "minAppVersion": "0.1.0",
+  "world": {
+    "handedness": "right",
+    "up": "+Y",
+    "unit": "m"
+  },
+  "anchor": {
+    "type": "plane",
+    "markerId": null,
+    "physicalWidthM": null
+  },
+  "scene": {
+    "staticModel": "model/scene.glb"
+  },
+  "objects": [],
+  "timeline": null,
+  "overlays": [],
+  "results": [],
+  "provenance": {
+    "session": null,
+    "method": "gói thử kiểm luồng phát hành GĐ 5: chép mô hình đèn sợi đốt, không phải thí nghiệm thật",
+    "scaleSource": "không áp dụng",
+    "pipelineVersion": null,
+    "createdAt": "2026-11-29"
+  }
+}

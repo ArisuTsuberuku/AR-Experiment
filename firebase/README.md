@@ -1,18 +1,31 @@
 # Firebase — nơi đặt gói thí nghiệm
 
-Chưa có dự án Firebase. Tạo dự án là điểm dừng ⏸ chờ thầy quyết (tạo mới hay dùng chung dự án có sẵn).
-
-Dự kiến dùng Firebase Hosting làm máy chủ file tĩnh:
+Dự án `arlab-thi-nghiem` (tên hiển thị "AR Lab", gói miễn phí Spark), tạo ngày 29/11/2026 theo quyết định của thầy. Địa chỉ: `https://arlab-thi-nghiem.web.app`.
 
 ```
-/catalog.json                 Danh mục thí nghiệm (docs/05, mục 5)
-/<mã>/<phiên bản>/            Một phiên bản gói, không ghi đè sau khi phát hành
+/catalog.json                 Danh mục thí nghiệm (docs/05 mục 5), không lưu đệm
+/phat5goc.html                Trang phát video 5 góc của app, không lưu đệm
+/<mã>/<phiên bản>/            Một phiên bản gói, lưu đệm 1 năm: muốn đổi nội dung thì tăng "version"
     experiment.json
     model/scene.glb
-    tracks/*.csv
-    media/thumb.jpg
+    media/thumb.png
 ```
 
-Quy trình phát hành một gói (viết thành script ở GĐ 5): kiểm tra gói → chép vào thư mục hosting theo `<mã>/<phiên bản>/` → cập nhật `catalog.json` → triển khai → mở app kiểm tra tải được.
+`firebase/public/` do script dựng ra, không vào git.
+
+## Phát hành (chạy tay trên máy có Firebase CLI đã đăng nhập)
+
+```powershell
+python tools/phat_hanh_goi.py               # dựng firebase/public + kiểm, chưa đẩy lên
+python tools/phat_hanh_goi.py --trien-khai  # dựng, kiểm, firebase deploy, tải lại để đối chiếu
+```
+
+Script dừng (không phát hành) khi gói thiếu trường bắt buộc, `id` khác tên thư mục, `version` / `minAppVersion` sai dạng `x.y.z`, `status` lạ, thiếu tệp mô hình, GLB quá 10 MB, hoặc phiên bản đã có trên máy chủ mà nội dung khác.
+
+App đọc `catalog.json` mỗi lần mở; gói mới hiện nhãn **Mới**, phiên bản mới hiện **Bản cập nhật**, không cần cài lại app.
+
+Giới hạn hiện tại: mỗi lần deploy thay cả trang, nên máy chủ chỉ giữ phiên bản mới nhất của mỗi gói. Máy đã tải bản cũ vẫn dùng được nhờ bản lưu trong máy.
+
+Quay lại bản trước: Firebase console → Hosting → lịch sử phát hành → Rollback.
 
 Không đưa khoá dịch vụ, token vào repo.

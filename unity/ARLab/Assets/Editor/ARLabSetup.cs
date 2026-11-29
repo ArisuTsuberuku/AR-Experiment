@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -78,8 +79,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.3.0";
-        PlayerSettings.Android.bundleVersionCode = 3;
+        PlayerSettings.bundleVersion = "0.4.0";
+        PlayerSettings.Android.bundleVersionCode = 4;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -207,7 +208,7 @@ public static class ARLabSetup
     // ------------------------------------------------------------------ Gói thí nghiệm
     static string RepoRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "../../.."));
 
-    // shortcut: đóng gói sẵn vào StreamingAssets trong lúc chưa có Firebase (GĐ 5 bỏ bước chép này).
+    // Gói đóng sẵn trong APK để mở được ngay lần đầu khi chưa có mạng; gói mới / bản mới tải từ Firebase (KhoGoi).
     // Chép experiment.json + media/thumb.png + model/scene.glb của mọi gói, sinh catalog.json theo docs/05 mục 5.
     // Bản chép scene.glb vào Assets/Models chỉ để lấy biến thể shader glTFast (xem KeepGltfShaderVariants).
     // Trang phát 5 góc và cấu hình nơi đặt trang: bản gốc ở tools/video-5-goc, app đọc từ Resources.
@@ -668,6 +669,116 @@ public static class ARLabSetup
         }
         Debug.Log("ARLAB_CHUP xong " + code);
         EditorApplication.Exit(code);
+    }
+
+    // ------------------------------------------------------------------ Kiểm tải gói từ máy chủ (GĐ 5, không cần Play Mode)
+    // Unity.exe -batchmode -projectPath unity/ARLab -executeMethod ARLabSetup.KiemTraTaiGoi -logFile work/logs/...
+    // Máy chủ giả = thư mục file:// dựng từ firebase/public (chạy python tools/phat_hanh_goi.py trước); bộ nhớ đệm tạm trong work/.
+    // A: máy mới, máy chủ có 2 gói → tải về và lưu. B: phát hành thêm 1 gói → app thấy, mở được, không build lại.
+    // C: tăng phiên bản 1 gói → nhãn "Bản cập nhật". D: gói cần app mới hơn. E: mất mạng → dùng bản lưu. F: máy chủ Firebase thật.
+    public static void KiemTraTaiGoi() => ChayKiemTraTaiGoi();
+
+    static async void ChayKiemTraTaiGoi()
+    {
+        int loi = 0;
+        void Sai(string s) { loi++; Debug.LogError("ARLAB_TAIGOI sai: " + s); }
+        string mayChuCu = KhoGoi.MayChu, trongAppCu = KhoGoi.TrongApp, demCu = KhoGoi.ThuMucDem;
+        string thu = Path.Combine(RepoRoot, "work", "thu-tai-goi");
+        string mc = Path.Combine(thu, "may-chu");
+        async Task<GoiThiNghiem> MoDuoc(List<GoiThiNghiem> ds, string id)
+        {
+            var g = ds.First(x => x.id == id);
+            var hop = new GameObject("KiemTraTai_" + id);
+            var imp = await KhoGoi.NapMoHinh(g, hop.transform, new GLTFast.UninterruptedDeferAgent());
+            int soRenderer = hop.GetComponentsInChildren<Renderer>().Length;
+            imp.Dispose();
+            Object.DestroyImmediate(hop);
+            if (soRenderer == 0) Sai($"{id}: nap mo hinh nhung khong co renderer");
+            return g;
+        }
+        void GhiDanhMuc(params (string id, string version, string minApp)[] muc) =>
+            File.WriteAllText(Path.Combine(mc, "catalog.json"), "{ \"catalogVersion\": 1, \"experiments\": [" +
+                string.Join(",", muc.Select(m => $"{{ \"id\": \"{m.id}\", \"version\": \"{m.version}\", \"minAppVersion\": \"{m.minApp}\", \"path\": \"{m.id}/{m.version}/\" }}")) + "] }");
+        string Mo(List<GoiThiNghiem> ds) => string.Join(", ", ds.Select(g => $"{g.id} {g.version} [{g.nhanMoi ?? (g.DaTai ? "da tai" : "-")}{(g.canAppMoi ? ", can app moi" : "")}]"));
+        try
+        {
+            string pub = Path.Combine(RepoRoot, "firebase", "public");
+            if (!File.Exists(Path.Combine(pub, "catalog.json"))) throw new Exception("chua co firebase/public: chay python tools/phat_hanh_goi.py");
+            if (Directory.Exists(thu)) Directory.Delete(thu, true);
+            foreach (var f in Directory.GetFiles(pub, "*", SearchOption.AllDirectories))
+            {
+                string to = Path.Combine(mc, Path.GetRelativePath(pub, f));
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.Copy(f, to);
+            }
+            KhoGoi.MayChu = KhoGoi.DuongDanThanhUrl(mc);
+            KhoGoi.TrongApp = KhoGoi.DuongDanThanhUrl(Path.Combine(thu, "khong-co-trong-app"));   // máy chưa có gói đóng sẵn
+            KhoGoi.ThuMucDem = Path.Combine(thu, "bo-nho-dem");
+
+            GhiDanhMuc(("den-soi-dot", "0.2.0", "0.1.0"), ("roi-tu-do", "0.0.0", "0.1.0"));
+            var ds = await KhoGoi.NapDanhMuc();
+            Debug.Log($"ARLAB_TAIGOI A may moi ({KhoGoi.NguonDanhMuc}): {Mo(ds)}");
+            if (KhoGoi.NguonDanhMuc != KhoGoi.NguonMayChu || ds.Count != 2) Sai("A: khong doc duoc danh muc tu may chu");
+            if (ds.First(g => g.id == "den-soi-dot").nhanMoi != "Mới") Sai("A: goi chua tai phai co nhan Moi");
+            var den = await MoDuoc(ds, "den-soi-dot");
+            if (!den.DaTai) Sai("A: tai mo hinh xong nhung chua luu trong may");
+
+            GhiDanhMuc(("den-soi-dot", "0.2.0", "0.1.0"), ("roi-tu-do", "0.0.0", "0.1.0"), ("thau-kinh-f200", "0.1.0", "0.1.0"));
+            ds = await KhoGoi.NapDanhMuc();
+            Debug.Log($"ARLAB_TAIGOI B phat hanh them thau-kinh-f200: {Mo(ds)}");
+            if (ds.Count != 3 || ds.First(g => g.id == "thau-kinh-f200").nhanMoi != "Mới" || ds.First(g => g.id == "den-soi-dot").nhanMoi != null)
+                Sai("B: goi moi khong hien hoac nhan sai");
+            var tk = await MoDuoc(ds, "thau-kinh-f200");
+            if (tk.thauKinh == null || Mathf.Abs(tk.thauKinh.f_m - 0.2f) > 1e-4f) Sai("B: goi tai ve khong doc duoc f cua thau kinh");
+
+            // C: tăng phiên bản đèn (thư mục mới, không ghi đè bản cũ)
+            string cu = Path.Combine(mc, "den-soi-dot", "0.2.0"), moi = Path.Combine(mc, "den-soi-dot", "0.2.1");
+            foreach (var f in Directory.GetFiles(cu, "*", SearchOption.AllDirectories))
+            {
+                string to = Path.Combine(moi, Path.GetRelativePath(cu, f));
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.Copy(f, to);
+            }
+            string ej = Path.Combine(moi, "experiment.json");
+            File.WriteAllText(ej, File.ReadAllText(ej).Replace("\"version\": \"0.2.0\"", "\"version\": \"0.2.1\""));
+            // D: thấu kính cần app 9.0.0
+            GhiDanhMuc(("den-soi-dot", "0.2.1", "0.1.0"), ("roi-tu-do", "0.0.0", "0.1.0"), ("thau-kinh-f200", "0.1.0", "9.0.0"));
+            ds = await KhoGoi.NapDanhMuc();
+            Debug.Log($"ARLAB_TAIGOI C+D den 0.2.1, thau kinh can app 9.0.0: {Mo(ds)}");
+            var den2 = ds.First(g => g.id == "den-soi-dot");
+            if (den2.version != "0.2.1" || den2.nhanMoi != "Bản cập nhật") Sai("C: phien ban moi khong co nhan Ban cap nhat");
+            if (!ds.First(g => g.id == "thau-kinh-f200").canAppMoi) Sai("D: khong bao can cap nhat app");
+            await MoDuoc(ds, "den-soi-dot");
+            GhiDanhMuc(("den-soi-dot", "0.2.1", "0.1.0"), ("roi-tu-do", "0.0.0", "0.1.0"), ("thau-kinh-f200", "0.1.0", "0.1.0"));
+            await KhoGoi.NapDanhMuc();   // lưu danh mục này để lần sau mất mạng dùng lại
+
+            // E: mất mạng
+            KhoGoi.MayChu = KhoGoi.DuongDanThanhUrl(Path.Combine(thu, "may-chu-tat"));
+            ds = await KhoGoi.NapDanhMuc();
+            Debug.Log($"ARLAB_TAIGOI E mat mang ({KhoGoi.NguonDanhMuc}): {Mo(ds)}");
+            if (KhoGoi.NguonDanhMuc != KhoGoi.NguonDaLuu || ds.Count != 3) Sai("E: mat mang nhung khong dung danh muc da luu");
+            await MoDuoc(ds, "den-soi-dot");
+            await MoDuoc(ds, "thau-kinh-f200");
+
+            // F: máy chủ Firebase thật, máy mới
+            KhoGoi.MayChu = KhoGoi.MayChuMacDinh;
+            KhoGoi.ThuMucDem = Path.Combine(thu, "bo-nho-dem-that");
+            ds = await KhoGoi.NapDanhMuc();
+            Debug.Log($"ARLAB_TAIGOI F {KhoGoi.MayChuMacDinh} ({KhoGoi.NguonDanhMuc}): {Mo(ds)}");
+            if (KhoGoi.NguonDanhMuc != KhoGoi.NguonMayChu || ds.Count(g => g.CoMoHinh) < 2) Sai("F: khong tai duoc danh muc tu Firebase");
+            foreach (var g in ds.Where(g => g.CoMoHinh)) { await KhoGoi.NapAnh(g); await MoDuoc(ds, g.id); }
+            Debug.Log("ARLAB_TAIGOI F tep da luu: " + string.Join(", ", Directory.GetFiles(KhoGoi.ThuMucDem, "*", SearchOption.AllDirectories)
+                .Select(f => Path.GetRelativePath(KhoGoi.ThuMucDem, f).Replace('\\', '/'))));
+        }
+        catch (Exception e) { Sai(e.ToString()); }
+        finally
+        {
+            KhoGoi.MayChu = mayChuCu;
+            KhoGoi.TrongApp = trongAppCu;
+            KhoGoi.ThuMucDem = demCu;
+        }
+        Debug.Log(loi == 0 ? "ARLAB_TAIGOI OK" : $"ARLAB_TAIGOI LOI {loi}");
+        EditorApplication.Exit(loi == 0 ? 0 : 1);
     }
 
     // ------------------------------------------------------------------ Kiểm góc nhìn (Play Mode + XR Simulation)
