@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "0.1",
+  "id": "thu-loi",
+  "title": "Gói cố ý sai (thiếu version) để thử workflow đỏ",
+  "status": "published",
+  "minAppVersion": "0.1.0",
+  "scene": {}
+}
