@@ -79,8 +79,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.4.1";
-        PlayerSettings.Android.bundleVersionCode = 5;
+        PlayerSettings.bundleVersion = "0.5.0";
+        PlayerSettings.Android.bundleVersionCode = 6;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -234,9 +234,13 @@ public static class ARLabSetup
             if (!File.Exists(json)) continue;
             string id = Path.GetFileName(dir);
             var goi = JsonUtility.FromJson<GoiThiNghiem>(File.ReadAllText(json));
-            foreach (var rel in new[] { "experiment.json", "media/thumb.png", goi.scene?.staticModel })
+            var rels = new List<string> { "experiment.json", "media/thumb.png", goi.scene?.staticModel, goi.DuongDanVideo5Goc };
+            if (goi.objects != null)
+                foreach (var obj in goi.objects)
+                    if (!string.IsNullOrEmpty(obj?.track)) rels.Add(obj.track);
+            foreach (var rel in rels.Where(s => !string.IsNullOrEmpty(s)).Distinct())
             {
-                if (string.IsNullOrEmpty(rel) || !File.Exists(Path.Combine(dir, rel))) continue;
+                if (!File.Exists(Path.Combine(dir, rel))) continue;
                 string to = Path.Combine(dst, id, rel);
                 Directory.CreateDirectory(Path.GetDirectoryName(to));
                 File.Copy(Path.Combine(dir, rel), to, true);
@@ -350,6 +354,15 @@ public static class ARLabSetup
         app.manAR = manAR;
         app.lopVideo = uiGO.AddComponent<LopVideo>();
         app.manVideo5 = uiGO.AddComponent<ManHinhVideo5Goc>();
+        var videoLuoi = uiGO.AddComponent<TrinhPhatVideoLuoi>();
+        videoLuoi.vatLieuCatO = CreateCatOMaterial();
+        app.videoLuoi = videoLuoi;
+        app.lopVideo.videoLuoi = videoLuoi;
+        var moPhong = uiGO.AddComponent<MoPhongThiNghiem>();
+        moPhong.phongChu = manAR.phongChu;
+        moPhong.vatLieuVector = manAR.vatLieuVong;
+        app.moPhong = moPhong;
+        manAR.moPhong = moPhong;
         manAR.lopVideo = app.lopVideo;
 
         EnsureFolder("Assets/Scenes");
@@ -398,6 +411,10 @@ public static class ARLabSetup
                     Sai("thau-kinh-f200: khong doc duoc f = 0,2 m tu extras cua nut ThauKinh");
                 if (g.id == "thau-kinh-f200" && !(nut.Contains("DeKep") && nut.Contains("ThauKinh") && nut.Contains("TamQuang")))
                     Sai("thau-kinh-f200: thieu nut DeKep / ThauKinh / TamQuang");
+                if (g.id == "boyle" && (g.thongSoBoyle == null || !(nut.Contains("CumBoyle") && nut.Contains("KimApKe") && nut.Contains("MucNuocTrai") && nut.Contains("MucNuocPhai") && nut.Contains("BanhDa"))))
+                    Sai("boyle: thieu thongSoBoyle hoac nut CumBoyle / KimApKe / MucNuocTrai / MucNuocPhai / BanhDa");
+                if (g.id == "ostet" && (g.thongSoOstet == null || !(nut.Contains("KhungDayLaBan") && nut.Contains("KimLaBan") && nut.Contains("ManHinhLED") && nut.Contains("ConChay"))))
+                    Sai("ostet: thieu thongSoOstet hoac nut KhungDayLaBan / KimLaBan / ManHinhLED / ConChay");
                 if (hop.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m == null || m.shader == null)))
                     Sai(g.id + ": co renderer thieu vat lieu");
                 imp.Dispose();
@@ -412,6 +429,25 @@ public static class ARLabSetup
     // ------------------------------------------------------------------ Khung AR (prefab, PhienAR tạo khi vào màn AR)
     const string KhungARPath = "Assets/Prefabs/KhungAR.prefab";
     const string VongMatPath = "Assets/Materials/VongNgam.mat";
+    const string CatOMatPath = "Assets/Materials/CatO5Goc.mat";
+
+    static Material CreateCatOMaterial()
+    {
+        EnsureFolder("Assets/Materials");
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(CatOMatPath);
+        var sh = Shader.Find("ARLab/CatO5Goc") ?? throw new Exception("Khong tim thay shader ARLab/CatO5Goc");
+        if (mat == null)
+        {
+            mat = new Material(sh);
+            AssetDatabase.CreateAsset(mat, CatOMatPath);
+        }
+        else if (mat.shader != sh)
+        {
+            mat.shader = sh;
+            EditorUtility.SetDirty(mat);
+        }
+        return mat;
+    }
 
     static GameObject CreateKhungARPrefab()
     {
@@ -592,11 +628,12 @@ public static class ARLabSetup
 
             {
                 const BindingFlags an0 = BindingFlags.NonPublic | BindingFlags.Instance;
-                // Dải "Có bản mới": app.json giả (mã 5) trên máy chủ giả file://
+                // Dải "Có bản mới": app.json giả (mã cao hơn bản đang chạy) trên máy chủ giả file://
                 string thuApp = Path.Combine(RepoRoot, "work", "thu-app-json");
                 Directory.CreateDirectory(thuApp);
+                int maKe = BanApp.MaDangChay() + 1;
                 File.WriteAllText(Path.Combine(thuApp, "app.json"),
-                    "{\"phienBan\":\"0.4.1\",\"maPhienBan\":5,\"toiThieu\":3,\"url\":\"https://github.com/ArisuTsuberuku/AR-Experiment/releases\",\"ghiChu\":\"thử\"}");
+                    $"{{\"phienBan\":\"0.5.1\",\"maPhienBan\":{maKe},\"toiThieu\":3,\"url\":\"https://github.com/ArisuTsuberuku/AR-Experiment/releases\",\"ghiChu\":\"thử\"}}");
                 string mayChuCu = KhoGoi.MayChu;
                 KhoGoi.MayChu = KhoGoi.DuongDanThanhUrl(thuApp);
                 typeof(AppARLab).GetMethod("KiemBanMoi", an0).Invoke(app, null);
@@ -691,6 +728,26 @@ public static class ARLabSetup
                 Debug.Log("ARLAB_CHUP nhan: " + string.Join("; ", doc.rootVisualElement.Query<Label>(className: "nhan-bo-phan").ToList()
                     .Select(l => $"{l.text}@{l.resolvedStyle.left:0},{l.resolvedStyle.top:0} {l.resolvedStyle.width:0}x{l.resolvedStyle.height:0} hien={l.resolvedStyle.display}")));
                 man.Dong();
+                await Awaitable.WaitForSecondsAsync(1.5f);
+            }
+
+            foreach (var eid in new[] { "boyle", "ostet" })
+            {
+                const BindingFlags an = BindingFlags.NonPublic | BindingFlags.Instance;
+                var eg = goi.Cast<GoiThiNghiem>().FirstOrDefault(x => x.id == eid);
+                if (eg == null) continue;
+                cam.targetTexture = rt;
+                KhoVideo5Goc.Xoa(eg.id);
+                typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new object[] { eg });
+                await Awaitable.WaitForSecondsAsync(3.5f);
+                LuuAnh(rt, $"23-chup-{eid}-3d.png");
+                app.moPhong.BatTatBang(true);
+                app.moPhong.DatCheDoTuongTac(true);
+                app.moPhong.BatTatGhepAR(true);
+                await Awaitable.WaitForSecondsAsync(0.8f);
+                LuuAnh(rt, $"23-chup-{eid}-tuong-tac.png");
+                app.moPhong.BatTatGhepAR(false);
+                app.moPhong.BatTatBang(false);
             }
             code = 0;
         }

@@ -18,11 +18,13 @@ public class AppARLab : MonoBehaviour
     public ManHinhAR manAR;
     public LopVideo lopVideo;
     public ManHinhVideo5Goc manVideo5;
+    public TrinhPhatVideoLuoi videoLuoi;
+    public MoPhongThiNghiem moPhong;
     public Shader shaderKinh;        // ARLab/KinhKhucXa
     public Material vatLieuBong;     // ARLab/BongDo
 
     static readonly (string ma, string ten)[] s_ChuDe =
-        { (null, "Tất cả"), ("dien-hoc", "Điện"), ("quang-hoc", "Quang"), ("co-hoc", "Cơ") };
+        { (null, "Tất cả"), ("dien-hoc", "Điện"), ("quang-hoc", "Quang"), ("co-hoc", "Cơ"), ("nhiet-hoc", "Nhiệt"), ("tu-hoc", "Từ") };
     static readonly string[] s_MauCham = { "cham--1", "cham--2", "cham--3", "cham--4", "cham--5" };
 
     VisualElement manThuVien, manChiTiet, danhSach, noiDungTab;
@@ -38,7 +40,8 @@ public class AppARLab : MonoBehaviour
     GoiThiNghiem dangXem;
     GltfImport moHinh;
     Transform hopMoHinh;
-    Button nutAR;
+    Button nutAR, nutThiNghiem3D, nutGhepAR3D;
+    VisualElement hangNut3D;
     float chieuCao;
     int luotNap;
     Vector3 tamMoHinh;   // tâm hộp bao mô hình ở màn Xem 3D
@@ -90,11 +93,25 @@ public class AppARLab : MonoBehaviour
             manChiTiet.RemoveFromClassList("an");
             xem3D.Hien(true);
             lopVideo.LayGocNhin = GocXem3D;
+            if (moPhong != null) moPhong.LayGocHienTai = GocXem3D;
+            CapNhatNut3D();
         };
+        if (lopVideo != null) lopVideo.videoLuoi = videoLuoi;
         lopVideo.Gan(r);
         manVideo5.Gan(r);
         lopVideo.CanNhapLink += MoNhapLink;
         r.Q<Button>("nutVideo5").clicked += MoNhapLink;
+
+        hangNut3D = r.Q("hangNut3D");
+        nutThiNghiem3D = r.Q<Button>("nutThiNghiem3D");
+        nutGhepAR3D = r.Q<Button>("nutGhepAR3D");
+        if (moPhong != null)
+        {
+            moPhong.Gan(r);
+            moPhong.TrangThaiThayDoi += CapNhatNut3D;
+        }
+        if (nutThiNghiem3D != null) nutThiNghiem3D.clicked += () => moPhong?.BatTatBang();
+        if (nutGhepAR3D != null) nutGhepAR3D.clicked += () => moPhong?.BatTatGhepAR();
 
         xem3D.GanKhung(r.Q("khung3D"));
         VeManThuVien();
@@ -135,6 +152,7 @@ public class AppARLab : MonoBehaviour
         // Nút Back của Android = phím Escape trong Input System
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
         if (manVideo5.DangMo) manVideo5.Dong();
+        else if (moPhong != null && moPhong.DangHienBang) moPhong.BatTatBang(false);
         else if (manAR.DangMo) manAR.Dong();
         else if (dangXem != null) VeManThuVien();
         else Application.Quit();
@@ -351,6 +369,12 @@ public class AppARLab : MonoBehaviour
             tamMoHinh = b.center;
             ThauKinhKhucXa.Gan(hop, shaderKinh, g.thauKinh);
             TaoMatBong(hop, b);
+            if (moPhong != null)
+            {
+                moPhong.LayGocHienTai = GocXem3D;
+                moPhong.Nap(g, hop, videoLuoi);
+            }
+            CapNhatNut3D();
             xem3D.NhinVao(b);
             dangNap.AddToClassList("an");
             ChonTab(0);
@@ -391,7 +415,17 @@ public class AppARLab : MonoBehaviour
     {
         if (hopMoHinh == null) return;
         manChiTiet.AddToClassList("an");
+        moPhong?.BatTatBang(false);
+        if (moPhong != null) moPhong.LayGocHienTai = () => manAR.GocHienTai;
         manAR.Mo(dangXem, hopMoHinh, chieuCao);
+    }
+
+    void CapNhatNut3D()
+    {
+        bool co = moPhong != null && moPhong.CoMoPhong && dangXem != null && !manAR.DangMo;
+        hangNut3D?.EnableInClassList("an", !co);
+        nutThiNghiem3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangHienBang);
+        nutGhepAR3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangGhepAR);
     }
 
     // Mặt phẳng trong suốt dưới đáy mô hình chỉ để nhận bóng đổ (đi theo mô hình sang màn AR).
@@ -411,6 +445,8 @@ public class AppARLab : MonoBehaviour
 
     void BoMoHinh()
     {
+        moPhong?.Don();
+        CapNhatNut3D();
         foreach (Transform c in gocMoHinh) Destroy(c.gameObject);
         moHinh?.Dispose();
         moHinh = null;
@@ -446,6 +482,16 @@ public class AppARLab : MonoBehaviour
             {
                 ThemDong("Tiêu cự f", SoViet(g.thauKinh.f_m * 1000f).Replace(",0", "") + " mm (nhãn trên giá; ghi trong mô hình)");
                 ThemDong("Chiết suất kính n", g.thauKinh.n.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " (giả định thuỷ tinh crown, chưa đo)");
+            }
+            if (g.results != null)
+            {
+                foreach (var kq in g.results)
+                {
+                    string tieuDe = string.IsNullOrEmpty(kq.label) ? kq.symbol : $"{kq.symbol} · {kq.label}";
+                    string gtri = $"{kq.value.ToString(System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} ± {kq.uncertainty.ToString(System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} {kq.unit}".Trim();
+                    if (!string.IsNullOrEmpty(kq.note)) gtri += $"\n({kq.note})";
+                    ThemDong(tieuDe, gtri);
+                }
             }
             ThemDong("Kích thước", g.provenance?.scaleSource);
             ThemDong("Phiên bản gói", g.version);

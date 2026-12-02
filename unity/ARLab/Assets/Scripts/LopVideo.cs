@@ -8,9 +8,9 @@ using Gree.UnityWebView;
 #endif
 
 /// <summary>
-/// Lớp video tham chiếu 5 góc: WebView (gree/unity-webview) chạy trang phat5goc.html, đặt khít ô "oVideo" của giao diện.
-/// Khung nhỏ góc trên phải; chạm video → toàn màn hình, ✕ → thu nhỏ / tắt. Tự động: chiếu góc theo <see cref="LayGocNhin"/>;
-/// bấm một nút góc → tắt Tự động. Chỉ gọi chonGoc khi góc chiếu đổi. Trong Editor không có WebView: chỉ ghi log.
+/// Lớp video tham chiếu 5 góc:
+/// 1) Nếu KhoVideo5Goc có link YouTube tuỳ chỉnh cho gói → dùng WebView phát phat5goc.html (tương thích 100% KiemTraVideo5).
+/// 2) Ngược lại nếu gói có tệp lưới đồng bộ 5 góc (media/video_5goc.mp4) → phát qua <see cref="TrinhPhatVideoLuoi"/> (0 ms khi đổi góc).
 /// </summary>
 public class LopVideo : MonoBehaviour
 {
@@ -23,20 +23,24 @@ public class LopVideo : MonoBehaviour
     /// <summary>Các lệnh chonGoc đã gửi (để tự kiểm tra).</summary>
     public readonly List<string> LenhDaGui = new List<string>();
 
-    public bool CoVideo => ma.Count > 0;
+    public TrinhPhatVideoLuoi videoLuoi;
+
+    public bool CoVideo => ma.Count > 0 || dungLuoi;
+    public bool DangDungLuoi => dungLuoi;
     public bool DangHien => lop != null && !lop.ClassListContains("an");
     public string GocChieu => gocChieu;
     public string ChuTrangThai => chu.text;
 
-    VisualElement goc, lop, oVideo;
-    Label chu;
-    Button nutTuDong, nutDong;
+    VisualElement goc, lop, oVideo, thanhLuoi;
+    Label chu, chuThayVideo, chuThoiGianLuoi;
+    Button nutTuDong, nutDong, nutPhatLuoi;
     readonly Dictionary<string, Button> nutGoc = new Dictionary<string, Button>();
 
     GoiThiNghiem goi;
     Dictionary<string, string> ma = new Dictionary<string, string>();
     string gocChieu, gocNhin;
-    bool tuDong = true, lon, tamDung, sanSang;
+    bool tuDong = true, lon, tamDung, sanSang, dungLuoi;
+    int luotMo;
 #if UNITY_ANDROID && !UNITY_EDITOR
     WebViewObject web;
 #endif
@@ -46,7 +50,22 @@ public class LopVideo : MonoBehaviour
         goc = gocUI;
         lop = goc.Q("lopVideo");
         oVideo = goc.Q("oVideo");
+        chuThayVideo = goc.Q<Label>("chuThayVideo");
         chu = goc.Q<Label>("chuVideo");
+        thanhLuoi = goc.Q("thanhLuoiVideo");
+        nutPhatLuoi = goc.Q<Button>("nutPhatLuoi");
+        chuThoiGianLuoi = goc.Q<Label>("chuThoiGianLuoi");
+        if (nutPhatLuoi != null)
+        {
+            nutPhatLuoi.clicked += () =>
+            {
+                if (videoLuoi == null || !dungLuoi) return;
+                if (videoLuoi.DangPhat) videoLuoi.TamDung();
+                else videoLuoi.Phat();
+                nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+            };
+        }
+
         var hang = goc.Q("hangNutVideo");
         foreach (var k in KhoVideo5Goc.ThuTu)
         {
@@ -61,32 +80,77 @@ public class LopVideo : MonoBehaviour
         nutDong = new Button(() => { if (lon) DatLon(false); else Hien(false); }) { text = "✕" };
         nutDong.AddToClassList("nut-goc-video");
         hang.Add(nutDong);
-        // chạm khung (trong Editor; trên máy WebView nhận chạm và báo "cham")
+        // chạm khung (trong Editor hoặc khi chạy video lưới; trên máy WebView nhận chạm và báo "cham")
         oVideo.RegisterCallback<ClickEvent>(_ => DatLon(!lon));
         lop.RegisterCallback<GeometryChangedEvent>(_ => KhopKhung());
-#if UNITY_ANDROID && !UNITY_EDITOR
-        goc.Q("chuThayVideo")?.AddToClassList("an");
-#endif
     }
 
     // ------------------------------------------------------------------ Mở / đóng
-    /// <summary>Nạp link của thí nghiệm; có link thì hiện khung và nạp trang.</summary>
+    /// <summary>Nạp link YouTube của thí nghiệm hoặc fallback về video lưới 5 góc trong gói.</summary>
     public void Mo(GoiThiNghiem g)
     {
+        luotMo++;
         DongWeb();
+        videoLuoi?.Dong();
+        if (oVideo != null) oVideo.style.backgroundImage = StyleKeyword.None;
+
         goi = g;
         ma = KhoVideo5Goc.Doc(g.id);
+        dungLuoi = ma.Count == 0 && videoLuoi != null && !string.IsNullOrEmpty(g.DuongDanVideo5Goc);
         gocChieu = gocNhin = null;
         DatTuDong(true);
         DatLon(false);
-        Hien(CoVideo);
+
+        if (thanhLuoi != null) thanhLuoi.EnableInClassList("an", !dungLuoi);
+        if (chuThayVideo != null)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            chuThayVideo.EnableInClassList("an", true);
+#else
+            chuThayVideo.EnableInClassList("an", dungLuoi);
+#endif
+        }
+
+        if (dungLuoi)
+        {
+            Hien(true);
+            MoLuoiAsync(g, luotMo);
+        }
+        else
+        {
+            Hien(CoVideo);
+        }
+    }
+
+    async void MoLuoiAsync(GoiThiNghiem g, int luot)
+    {
+        try
+        {
+            if (chu != null) chu.text = "Đang nạp video 5 góc đồng bộ…";
+            string path = await KhoGoi.DamBaoTepCucBo(g, g.DuongDanVideo5Goc);
+            if (luot != luotMo || goi != g) return;
+            videoLuoi.Mo(path, g.ThoiLuongVideo);
+            if (oVideo != null && videoLuoi.AnhGocHienTai != null)
+                oVideo.style.backgroundImage = Background.FromRenderTexture(videoLuoi.AnhGocHienTai);
+            if (nutPhatLuoi != null) nutPhatLuoi.text = "❚❚";
+            Chieu(gocNhin ?? "truoc");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("ARLAB_VIDEO5 khong mo duoc video luoi: " + e.Message);
+            if (luot == luotMo && chu != null) chu.text = "Lỗi nạp video 5 góc: " + e.Message;
+        }
     }
 
     public void Dong()
     {
+        luotMo++;
         Hien(false);
         DongWeb();
+        videoLuoi?.Dong();
+        if (oVideo != null) oVideo.style.backgroundImage = StyleKeyword.None;
         goi = null;
+        dungLuoi = false;
         ma.Clear();
     }
 
@@ -103,6 +167,17 @@ public class LopVideo : MonoBehaviour
     {
         bat &= CoVideo;
         lop.EnableInClassList("an", !bat);
+        if (dungLuoi)
+        {
+            if (videoLuoi != null)
+            {
+                if (bat && !tamDung) videoLuoi.Phat();
+                else videoLuoi.TamDung();
+                if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+            }
+            KhopKhung();
+            return;
+        }
         if (bat) TaoWeb();
         CapNhatWeb();
     }
@@ -111,6 +186,12 @@ public class LopVideo : MonoBehaviour
     public void TamDung(bool dung)
     {
         tamDung = dung;
+        if (dungLuoi && videoLuoi != null)
+        {
+            if (!dung && DangHien) videoLuoi.Phat();
+            else videoLuoi.TamDung();
+            return;
+        }
         CapNhatWeb();
     }
 
@@ -132,31 +213,52 @@ public class LopVideo : MonoBehaviour
     // ------------------------------------------------------------------ Chọn góc
     void Update()
     {
+        if (dungLuoi && videoLuoi != null && DangHien && chuThoiGianLuoi != null)
+        {
+            float t = videoLuoi.ThoiGian, d = videoLuoi.ThoiLuong;
+            chuThoiGianLuoi.text = $"{DinhDangGiay(t)} / {DinhDangGiay(d)}";
+            if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+        }
         if (!DangHien || !tuDong || LayGocNhin == null) return;
         string k = LayGocNhin();
         if (k == null || k == gocNhin) return;
         gocNhin = k;
-        Chieu(KhoVideo5Goc.GocChieu(k, ma.ContainsKey));
+        if (dungLuoi) Chieu(k);
+        else Chieu(KhoVideo5Goc.GocChieu(k, ma.ContainsKey));
+    }
+
+    static string DinhDangGiay(float s)
+    {
+        int tong = Mathf.Max(0, Mathf.FloorToInt(s));
+        return $"{tong / 60:00}:{tong % 60:00}";
     }
 
     void Chieu(string k)
     {
-        if (k == null || !ma.ContainsKey(k)) return;
+        if (k == null || (!dungLuoi && !ma.ContainsKey(k))) return;
         if (k != gocChieu)
         {
             gocChieu = k;
             LenhDaGui.Add(k);
             Debug.Log($"ARLAB_VIDEO5 chonGoc({k})");
-            GuiJS($"chonGoc('{k}')");
+            if (dungLuoi) videoLuoi?.ChonGoc(k);
+            else GuiJS($"chonGoc('{k}')");
         }
         foreach (var (key, b) in nutGoc)
         {
             b.EnableInClassList("nut-goc-video--chon", key == gocChieu);
-            b.SetEnabled(ma.ContainsKey(key));
+            b.SetEnabled(dungLuoi || ma.ContainsKey(key));
         }
-        chu.text = tuDong && gocNhin != null && gocNhin != gocChieu
-            ? $"{GocNhin.Ten(gocNhin)} — chưa có video, đang chiếu {GocNhin.Ten(gocChieu)}"
-            : $"Đang chiếu: {GocNhin.Ten(gocChieu)}" + (tuDong ? "" : " (chọn tay)");
+        if (dungLuoi)
+        {
+            chu.text = $"Đang chiếu (đồng bộ 0 ms): {GocNhin.Ten(gocChieu)}" + (tuDong ? "" : " (chọn tay)");
+        }
+        else
+        {
+            chu.text = tuDong && gocNhin != null && gocNhin != gocChieu
+                ? $"{GocNhin.Ten(gocNhin)} — chưa có video, đang chiếu {GocNhin.Ten(gocChieu)}"
+                : $"Đang chiếu: {GocNhin.Ten(gocChieu)}" + (tuDong ? "" : " (chọn tay)");
+        }
     }
 
     // ------------------------------------------------------------------ WebView
@@ -247,7 +349,7 @@ public class LopVideo : MonoBehaviour
     // Hiện / ẩn WebView theo khung giao diện; phát / tạm dừng trang theo đó.
     void CapNhatWeb()
     {
-        bool hien = DangHien && !tamDung;
+        bool hien = DangHien && !tamDung && !dungLuoi;
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (web == null) return;
         web.SetVisibility(hien);
@@ -266,7 +368,7 @@ public class LopVideo : MonoBehaviour
         }
         else if (lon) oVideo.style.height = StyleKeyword.Auto;
 #if UNITY_ANDROID && !UNITY_EDITOR
-        if (web == null || goc.panel == null) return;
+        if (dungLuoi || web == null || goc.panel == null) return;
         var r = oVideo.worldBound;
         float s = Screen.width / goc.panel.visualTree.worldBound.width;
         web.SetMargins(Mathf.RoundToInt(r.xMin * s), Mathf.RoundToInt(r.yMin * s),

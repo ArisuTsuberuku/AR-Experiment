@@ -33,6 +33,10 @@
           </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="dangNap" text="Đang nạp mô hình…" class="dang-nap" picking-mode="Ignore" />
+        <ui:VisualElement name="hangNut3D" class="hang-nut-3d an" picking-mode="Ignore">
+          <ui:Button name="nutThiNghiem3D" text="Thí nghiệm" class="nut-phu nut-nho-3d" />
+          <ui:Button name="nutGhepAR3D" text="Ghép AR" class="nut-phu nut-nho-3d" />
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="bang-chi-tiet">
         <ui:Label name="tieuDeChiTiet" class="tieu-de-nho" />
@@ -88,9 +92,19 @@
           <ui:Button name="nutTachRoi" text="Tách rời" class="nut-cong-cu" />
           <ui:Button name="nutChup" text="Chụp" class="nut-cong-cu" />
           <ui:Button name="nutVideo" text="Video" class="nut-cong-cu" />
+          <ui:Button name="nutThiNghiemAR" text="Thí nghiệm" class="nut-cong-cu" />
+          <ui:Button name="nutGhepAR" text="Ghép AR" class="nut-cong-cu" />
           <ui:Button name="nutThongTin" text="Thông tin" class="nut-cong-cu" />
         </ui:VisualElement>
       </ui:VisualElement>
+    </ui:VisualElement>
+    <!-- bảng điều khiển thí nghiệm động (theo video / tương tác AR / Ghép AR) -->
+    <ui:VisualElement name="bangThiNghiem" class="bang-thi-nghiem an">
+      <ui:VisualElement class="hang-bang">
+        <ui:Label text="Tái tạo vật lí &amp; Đồng bộ" class="tieu-de-bang" />
+        <ui:Button name="nutDongBangTN" text="×" class="nut-dong-bang" />
+      </ui:VisualElement>
+      <ui:ScrollView name="noiDungThiNghiem" class="noi-dung-thi-nghiem" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
     </ui:VisualElement>
     <!-- lớp video 5 góc: nổi trên màn Xem 3D và màn AR; WebView của điện thoại đặt khít ô oVideo -->
     <ui:VisualElement name="lopVideo" class="lop-video an">
@@ -98,6 +112,10 @@
         <ui:Label name="chuThayVideo" text="Video 5 góc (WebView chỉ chạy trên điện thoại)" class="chu-thay-video" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:Label name="chuVideo" class="chu-video" picking-mode="Ignore" />
+      <ui:VisualElement name="thanhLuoiVideo" class="hang-nut-video an">
+        <ui:Button name="nutPhatLuoi" text="❚❚" class="nut-goc-video" />
+        <ui:Label name="chuThoiGianLuoi" text="00:00 / 00:00" class="chu-video" />
+      </ui:VisualElement>
       <ui:VisualElement name="hangNutVideo" class="hang-nut-video" />
     </ui:VisualElement>
     <ui:VisualElement name="manVideo5" class="man man-video5 an">

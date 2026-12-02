@@ -36,6 +36,7 @@ public class ManHinhAR : MonoBehaviour
     public Shader shaderChu;   // ARLab/ChuPhang
     public Font phongChu;      // chữ nằm phẳng trên vòng phương hướng
     public LopVideo lopVideo;  // video 5 góc chọn theo góc nhìn
+    public MoPhongThiNghiem moPhong;
 
     public event Action DaDong;
     public bool DangMo => man != null && !man.ClassListContains("an");
@@ -44,7 +45,7 @@ public class ManHinhAR : MonoBehaviour
 
     VisualElement goc, man, vungCham, lopNhan, theHuongDan, lopTamDung, thanhCongCu, bangDuoi;
     Label chip, chipGoc, huongDan, tieuDeBang, noiDungBang;
-    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay, nutVideo;
+    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay, nutVideo, nutThiNghiemAR, nutGhepAR;
     float tNhanVideo;
 
     GoiThiNghiem goi;
@@ -106,6 +107,10 @@ public class ManHinhAR : MonoBehaviour
         nutVideo = goc.Q<Button>("nutVideo");
         nutVideo.RegisterCallback<PointerDownEvent>(_ => tNhanVideo = Time.unscaledTime, TrickleDown.TrickleDown);
         nutVideo.clicked += () => { if (Time.unscaledTime - tNhanVideo >= 0.6f) lopVideo.YeuCauNhapLink(); else lopVideo.BatTat(); };
+        nutThiNghiemAR = goc.Q<Button>("nutThiNghiemAR");
+        nutGhepAR = goc.Q<Button>("nutGhepAR");
+        if (nutThiNghiemAR != null) nutThiNghiemAR.clicked += () => moPhong?.BatTatBang();
+        if (nutGhepAR != null) nutGhepAR.clicked += () => moPhong?.BatTatGhepAR();
         goc.Q<Button>("nutDongAR").clicked += Dong;
         goc.Q<Button>("nutBatLai").clicked += () => StartCoroutine(BatAR());
         goc.Q<Button>("nutTiLe").clicked += () => DatTiLe(1f);
@@ -147,6 +152,7 @@ public class ManHinhAR : MonoBehaviour
 
     public void Dong()
     {
+        moPhong?.BatTatBang(false);
         TatAR();
         lopVideo.TamDung(false);
         man.AddToClassList("an");
@@ -265,6 +271,17 @@ public class ManHinhAR : MonoBehaviour
         }
 
         nutVideo.EnableInClassList("nut-cong-cu--mo", !lopVideo.CoVideo);
+        bool coMP = moPhong != null && moPhong.CoMoPhong;
+        if (nutThiNghiemAR != null)
+        {
+            nutThiNghiemAR.SetEnabled(coMP);
+            nutThiNghiemAR.EnableInClassList("nut-cong-cu--bat", coMP && moPhong.DangHienBang);
+        }
+        if (nutGhepAR != null)
+        {
+            nutGhepAR.SetEnabled(coMP);
+            nutGhepAR.EnableInClassList("nut-cong-cu--bat", coMP && moPhong.DangGhepAR);
+        }
         if (neo != null)
         {
             // vòng phương hướng xoay theo mô hình (Xoay tay) nhưng không co giãn theo tỉ lệ
