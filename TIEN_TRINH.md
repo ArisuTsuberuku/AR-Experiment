@@ -6,7 +6,6 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 | Agent | Việc | Thư mục đang ghi | Từ |
 |---|---|---|---|
-| — | — | — | — |
 
 ## Tiếp
 
@@ -32,8 +31,24 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 15. **Thầy:** cất bản sao thứ 2 của `D:\Khoa-ky\AR-Lab\arlab-release.jks` (USB / trình quản lí mật khẩu) và lưu mật khẩu. Máy khác đang có bản thử 0.3 / 0.4.0 phải gỡ một lần rồi cài từ `https://arlab-thi-nghiem.web.app/app/`.
 16. **Xong:** phiếu vận hành không phụ thuộc PC (A, B, C) ngày 29/11. Còn thầy tự thử: gửi nhật ký qua Zalo thật, Video 5 góc với 5 link thật.
 17. **Thầy:** SOG06 đã có APK 15:41 (Claude Code đã thử tự động, xem nhật ký 29/11 15:45). Còn tự thử: gửi nhật ký qua Zalo thật; Video 5 góc với 5 link thật. Gói thử `thu-phat-hanh` đã gỡ khỏi repo và máy chủ (29/11 15:55, thầy đồng ý).
+18. **Thầy:** cài thử `work/build/ARLab.apk` v0.5.0 (mã 6, 48,22 MB, ký cùng khoá phát hành) để thử 2 thí nghiệm Boyle & Oersted (Theo video / Tương tác AR / Ghép AR).
+19. **Thầy:** đo kích thước thật 2 bộ thí nghiệm và xác nhận bán kính $R$, số vòng $N$ cuộn dây la bàn tang Oersted để chốt giá trị $B_0$ tuyệt đối.
+20. **Thầy quyết định ⏸:** duyệt thêm `"publish": true` cho `experiments/boyle` và `experiments/ostet` để đưa lên Firebase Hosting, và quyết định phát hành app v0.5.0 (`tools/phat_hanh_app.ps1`).
 
 ## Nhật ký
+
+### 2026-12-02 (06:58) — Triển khai 2 thí nghiệm Boyle & Oersted: 3D, phân tích vật lí, AR & ghép video 5 góc (Antigravity)
+
+Từ video gốc 5 góc trong kho OneDrive (`02_Video_Goc/{Boyle,Ostet}`, giữ nguyên chỉ đọc):
+
+- **Đồng bộ 5 góc (`pipeline/2_dong_bo/dong_bo_5_goc.py`):** đồng bộ âm thanh GCC-PHAT + kiểm loé đèn, xuất lưới 3×2 `video_5goc.mp4` (1536×576 @ 30 fps CFR): Boyle 25,0 s (5,86 MB, lệch cực đại 0,81 ms), Oersted 31,5 s (5,98 MB, lệch cực đại 0,38 ms).
+- **Phân tích vật lí (`pipeline/3_theo_doi/phan_tich_{boyle,ostet}.py`):**
+  - Boyle: $p_{\text{abs}}(h_{\text{khí}} + h_{\text{chết}}) = 2425{,}7 \pm 91{,}0\ \text{kPa}\cdot\text{cm}$ ($R^2 = 0{,}9481$, $\text{RMSE}_p = 4{,}76\ \text{kPa}$, 3 bậc $103{,}0 \to 133{,}2 \to 160{,}9\ \text{kPa}$, $h_{\text{chết}} = 0{,}5\ \text{cm}$).
+  - Oersted: ECC + dò kim đỏ / hồ sơ 1D + Viterbi + đọc LED 2 tầng NCC (14/14 mốc $I$ khớp đúng), $\alpha = \arctan(kI)$ với $k = 23{,}6 \pm 2{,}39\ \text{A}^{-1}$, $I_{45^\circ} = 0{,}0424 \pm 0{,}0043\ \text{A}$, $R^2_\alpha = 0{,}811$ (bù trễ $\tau = 0{,}233\ \text{s}$ được $R^2 = 0{,}8418$), ước lượng $B_0 \approx 56{,}0 \pm 5{,}7\ \mu\text{T}$ (tạm dùng $R = 0{,}095\ \text{m}$, $N = 200$ vòng, chờ thầy đo thật).
+- **Mô hình 3D & Đóng gói (`pipeline/4_dung_3d/`, `pipeline/6_dong_goi/`):** `experiments/boyle/model/scene.glb` (643 KB, 27 renderer) và `experiments/ostet/model/scene.glb` (705 KB, 36 renderer) kèm pivot động; đóng gói bản nháp `status: "draft"` (không gắn `"publish": true`) kèm `tracks/*_thuc_nghiem.csv` và `media/video_5goc.mp4`.
+- **Unity `AR Lab` v0.5.0 (mã 6):** bổ sung `VatLyThiNghiem.cs`, `DocQuyDao.cs`, `TrinhPhatVideoLuoi.cs` + `CatO5Goc.shader` (phát lưới 5 góc 0 ms, giữ 100% tương thích YouTube 5 link), `MoPhongThiNghiem.cs` (chế độ Theo video / Tương tác AR / Ghép AR 5 trụ camera + màn chiếu 3D).
+- **Kiểm chứng & Build:** `unittest` 10/10; EditMode 48/48; `KiemTra`, `KiemTraAR`, `KiemTraGocNhin`, `KiemTraVideo5`, `ChupGiaoDien` đều đạt và đã xem bằng mắt ảnh chụp (đã sửa lỗi format số `"0.1"`/`"0.2"`, nền bảng đè chữ, CSS cuộn `ScrollView` và thanh trượt); build APK cục bộ `work/build/ARLab.apk` v0.5.0 (48,22 MB, `loi 0`, ký khoá phát hành `c81c635e…6e49d2`). Báo cáo: `docs/reports/2026-12-01-boyle-ostet-3d-vat-ly-dong-bo.md`.
+- **Đẩy Git an toàn:** commit gọn theo khu vực và `git push origin main` theo yêu cầu thầy; vì 2 gói mới ở trạng thái `draft` chưa có `"publish": true` nên GitHub Actions chủ động dừng trước bước deploy Firebase Hosting.
 
 ### 2026-11-29 (16:40) — Phát hành app 0.4.1, cài lên SOG06 (Claude Code)
 
