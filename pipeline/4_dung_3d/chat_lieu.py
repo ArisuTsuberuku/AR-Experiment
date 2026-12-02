@@ -200,6 +200,72 @@ def nhua_den_bui(g):
     return dict(color=color, rough=rough, metal=0.0, height=height, bump=0.12)
 
 
+def son_xanh_xam(g):
+    """Gang sơn tĩnh điện xanh-xám nhạt hơi sần, tróc mép lộ kim loại tối (đế Boyle & bơm)."""
+    n = g.noise((1, 1, 1), scale=55, detail=6, rough=0.6)
+    color = g.ramp(n, [(0.3, lin((0.50, 0.54, 0.52))), (0.7, lin((0.61, 0.65, 0.63)))])
+    edge = g.mrange(g.pointiness(), 0.53, 0.62)
+    chip = g.math("MULTIPLY", edge, g.mrange(g.noise((1, 1, 1), scale=160, detail=5), 0.42, 0.65))
+    color = g.mix(chip, color, lin((0.14, 0.14, 0.13)))
+    rough = g.math("ADD", g.mrange(n, 0.3, 0.7, 0.48, 0.68), g.math("MULTIPLY", chip, -0.15), clamp=True)
+    metal = g.mrange(chip, 0.0, 1.0, 0.05, 0.85)
+    height = g.math("ADD", g.math("MULTIPLY", n, 0.25), g.math("MULTIPLY", chip, -0.5))
+    return dict(color=color, rough=rough, metal=metal, height=height, bump=0.18)
+
+
+def gang_gi_nau(g):
+    """Vỏ đồng hồ áp kế sắt gỉ nâu sẫm, bề mặt rỗ lốm đốm."""
+    n = g.noise((1, 1, 1), scale=120, detail=7, rough=0.68)
+    rust = g.mrange(g.noise((1, 1, 1), scale=65, detail=5, offset=(2, 5, 1)), 0.35, 0.7)
+    color = g.mix(rust, g.ramp(n, [(0.3, lin((0.14, 0.11, 0.10))), (0.7, lin((0.24, 0.17, 0.13)))]),
+                  lin((0.34, 0.19, 0.12)))
+    rough = g.mrange(rust, 0.0, 1.0, 0.58, 0.92)
+    metal = g.mrange(rust, 0.0, 1.0, 0.65, 0.15)
+    return dict(color=color, rough=rough, metal=metal, height=n, bump=0.35)
+
+
+def go_tay_quay(g):
+    """Tay nắm gỗ nâu vecni (tay quay bơm Boyle)."""
+    grain = g.noise((18, 18, 2.5), scale=1.0, detail=5, rough=0.55, distortion=0.4)
+    color = g.ramp(grain, [(0.3, lin((0.28, 0.14, 0.07))), (0.55, lin((0.40, 0.21, 0.11))),
+                           (0.75, lin((0.50, 0.28, 0.15)))])
+    rough = g.mrange(grain, 0.3, 0.7, 0.32, 0.50)
+    return dict(color=color, rough=rough, metal=0.0, height=grain, bump=0.12)
+
+
+def vo_nguon_trang(g):
+    """Vỏ hộp tôn sơn tĩnh điện trắng kem (nguồn DC KHST)."""
+    n = g.noise((1, 1, 1), scale=80, detail=4, rough=0.5)
+    color = g.ramp(n, [(0.3, lin((0.82, 0.83, 0.80))), (0.7, lin((0.89, 0.90, 0.87)))])
+    rough = g.mrange(n, 0.3, 0.7, 0.42, 0.55)
+    return dict(color=color, rough=rough, metal=0.05, height=n, bump=0.05)
+
+
+def dong_cuon_day(g):
+    """Cuộn dây đồng tráng men đỏ cam ánh kim, có vân sợi mảnh."""
+    strand = g.noise((140, 140, 12), scale=1.0, detail=4, rough=0.5)
+    color = g.ramp(strand, [(0.25, lin((0.58, 0.22, 0.06))), (0.55, lin((0.82, 0.38, 0.12))),
+                            (0.80, lin((0.92, 0.52, 0.18)))])
+    rough = g.mrange(strand, 0.25, 0.75, 0.22, 0.42)
+    return dict(color=color, rough=rough, metal=0.92, height=strand, bump=0.35)
+
+
+def nhua_cam(g):
+    """Nhựa ABS cam sáng mờ (đế biến trở con chạy)."""
+    n = g.noise((1, 1, 1), scale=50, detail=4, rough=0.5)
+    color = g.ramp(n, [(0.3, lin((0.84, 0.32, 0.06))), (0.7, lin((0.92, 0.40, 0.10)))])
+    rough = g.mrange(n, 0.3, 0.7, 0.36, 0.50)
+    return dict(color=color, rough=rough, metal=0.0, height=n, bump=0.06)
+
+
+def nhua_den_bong(g):
+    """Nhựa đen bóng nhẹ (đế la bàn tang Oersted)."""
+    n = g.noise((1, 1, 1), scale=60, detail=4, rough=0.5)
+    color = g.ramp(n, [(0.3, lin((0.03, 0.03, 0.035))), (0.7, lin((0.06, 0.06, 0.07)))])
+    rough = g.mrange(n, 0.3, 0.7, 0.18, 0.32)
+    return dict(color=color, rough=rough, metal=0.0, height=n, bump=0.04)
+
+
 # ---------------------------------------------------------------- vật liệu đơn giản (không nướng)
 def simple(name, rgb, metallic=0.0, roughness=0.5, alpha=1.0, ior=1.5):
     m = bpy.data.materials.new(name)
@@ -215,6 +281,20 @@ def simple(name, rgb, metallic=0.0, roughness=0.5, alpha=1.0, ior=1.5):
             m.surface_render_method = "BLENDED"
         except Exception:
             pass
+    return m
+
+
+def tex_image(name, img_path, roughness=0.45, metallic=0.0):
+    """Tạo vật liệu dùng thẳng ảnh PNG (mặt đồng hồ, vạch thước, bảng điều khiển)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    b.inputs["Metallic"].default_value = metallic
+    b.inputs["Roughness"].default_value = roughness
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = bpy.data.images.load(os.path.abspath(img_path))
+    nt.links.new(tx.outputs["Color"], b.inputs["Base Color"])
     return m
 
 
