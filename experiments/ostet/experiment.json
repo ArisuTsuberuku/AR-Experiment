@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "0.1",
+  "id": "ostet",
+  "title": "Khảo sát tác dụng từ của dòng điện (La bàn tang)",
+  "subject": {
+    "grades": [
+      11,
+      12
+    ],
+    "topic": "tu-hoc"
+  },
+  "version": "0.1.0",
+  "status": "draft",
+  "minAppVersion": "0.5.0",
+  "world": {
+    "handedness": "right",
+    "up": "+Y",
+    "unit": "m"
+  },
+  "anchor": {
+    "type": "plane",
+    "markerId": null,
+    "physicalWidthM": null
+  },
+  "scene": {
+    "staticModel": "model/scene.glb"
+  },
+  "objects": [
+    {
+      "id": "kim-la-ban",
+      "label": "Cụm kim la bàn & kim chỉ nhôm",
+      "node": "KimLaBan",
+      "track": "tracks/ostet_thuc_nghiem.csv"
+    },
+    {
+      "id": "con-chay",
+      "label": "Con chạy biến trở",
+      "node": "ConChay",
+      "track": "tracks/ostet_thuc_nghiem.csv"
+    },
+    {
+      "id": "num-chinh-dong",
+      "label": "Núm chỉnh điện áp nguồn KHST",
+      "node": "NumChinhDong",
+      "track": "tracks/ostet_thuc_nghiem.csv"
+    },
+    {
+      "id": "man-hinh-led",
+      "label": "Màn hình LED U / I (KHST)",
+      "node": "ManHinhLED",
+      "track": "tracks/ostet_thuc_nghiem.csv"
+    }
+  ],
+  "timeline": {
+    "t0": "bat-dau-dong-bo",
+    "durationS": 31.5,
+    "sampleRateHz": 30,
+    "duration": 31.5,
+    "fps": 30,
+    "defaultSpeed": 1.0,
+    "videoGrid": "media/video_5goc.mp4"
+  },
+  "overlays": [
+    {
+      "type": "vector",
+      "object": "kim-la-ban",
+      "quantity": "magnetic_field"
+    },
+    {
+      "type": "graph",
+      "object": "kim-la-ban",
+      "x": "I_A",
+      "y": "alpha_deg"
+    }
+  ],
+  "results": [
+    {
+      "symbol": "k",
+      "label": "Hệ số la bàn tang tan(α)/I",
+      "value": 23.6,
+      "uncertainty": 2.39,
+      "unit": "A⁻¹",
+      "method": "Khớp Angular MLE α = arctan(k·I) trên 945 khung từ tren.mp4 & truoc.mp4"
+    },
+    {
+      "symbol": "I₄₅",
+      "label": "Dòng điện ứng với góc lệch α = 45°",
+      "value": 0.0424,
+      "uncertainty": 0.0043,
+      "unit": "A",
+      "method": "Suy từ 1/k (B_dây = B₀); khớp trực quan mốc t = 13 s & 29 s (0,04 A)"
+    },
+    {
+      "symbol": "B₀ (ước lượng)",
+      "label": "Thành phần ngang từ trường Trái Đất ước lượng",
+      "value": 56.0,
+      "uncertainty": 5.7,
+      "unit": "µT",
+      "method": "B₀ = μ₀·N·I₄₅ / (2R) với R = 0,095 m, N = 200 vòng (ƯỚC LƯỢNG)",
+      "note": "Gia tri B0 la uoc luong voi ban kinh khung day R=0.095 m va N=200 vong; can thay do R va xac nhan coc cam N de chot B0 tuyet doi."
+    },
+    {
+      "symbol": "R²",
+      "label": "Hệ số xác định đường cong α = arctan(k·I)",
+      "value": 0.811,
+      "uncertainty": 0.02,
+      "unit": "",
+      "method": "RMSE góc = 9.62° (nếu bù trễ quán tính kim 0.233 s: R² = 0.8418, RMSE = 8.8°)"
+    }
+  ],
+  "provenance": {
+    "session": "02_Video_Goc/Ostet (5 góc quay @ 30 fps, đồng bộ GCC-PHAT <= 0,76 ms)",
+    "cameras": 5,
+    "pipelineVersion": "0.5.0",
+    "method": "ECC sub-pixel tren vanh chia do tren.mp4 + dau do thuan (r_pure) ket hop ho so 1D tru nen tinh (raw_prof - base_dil) + Viterbi; doc I(t), U(t) tu LED KHST bang vien khop 2 tang + NCC 7-seg khong co gian + kiem tra dinh luat Ohm (R_min=20 Ohm); khop Angular MLE min_k sum(alpha - arctan(k*I))^2 tranh phong dai phuong sai sec^4.",
+    "scaleSource": "ƯỚC LƯỢNG kích thước vỏ nguồn KHST, biến trở và bán kính vòng dây R=0,095 m, N=200 vòng; cần thầy đo R và xác nhận cọc N để chốt B₀ tuyệt đối.",
+    "syncSummary": {
+      "fps": 30,
+      "duration_s": 31.5,
+      "grid_layout": "3x2 (truoc, trai, phai / sau, tren, trong) 1536x576",
+      "angles": {}
+    },
+    "createdAt": "2026-12-01"
+  }
+}

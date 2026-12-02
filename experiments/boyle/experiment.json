@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "0.1",
+  "id": "boyle",
+  "title": "Khảo sát định luật Boyle (quá trình đẳng nhiệt)",
+  "subject": {
+    "grades": [
+      10,
+      12
+    ],
+    "topic": "nhiet-hoc"
+  },
+  "version": "0.1.0",
+  "status": "draft",
+  "minAppVersion": "0.5.0",
+  "world": {
+    "handedness": "right",
+    "up": "+Y",
+    "unit": "m"
+  },
+  "anchor": {
+    "type": "plane",
+    "markerId": null,
+    "physicalWidthM": null
+  },
+  "scene": {
+    "staticModel": "model/scene.glb"
+  },
+  "objects": [
+    {
+      "id": "muc-nuoc-trai",
+      "label": "Cột nước nhánh trái",
+      "node": "MucNuocTrai",
+      "track": "tracks/boyle_thuc_nghiem.csv"
+    },
+    {
+      "id": "muc-nuoc-phai",
+      "label": "Cột nước nhánh phải",
+      "node": "MucNuocPhai",
+      "track": "tracks/boyle_thuc_nghiem.csv"
+    },
+    {
+      "id": "cot-khi",
+      "label": "Cột khí nén đẳng nhiệt",
+      "node": "CotKhi",
+      "track": "tracks/boyle_thuc_nghiem.csv"
+    },
+    {
+      "id": "kim-ap-ke",
+      "label": "Kim áp kế Bourdon",
+      "node": "KimApKe",
+      "track": "tracks/boyle_thuc_nghiem.csv"
+    },
+    {
+      "id": "banh-da",
+      "label": "Bánh đà bơm tay quay",
+      "node": "BanhDa",
+      "track": "tracks/boyle_thuc_nghiem.csv"
+    }
+  ],
+  "timeline": {
+    "t0": "bat-dau-dong-bo",
+    "durationS": 25.0,
+    "sampleRateHz": 30,
+    "duration": 25.0,
+    "fps": 30,
+    "defaultSpeed": 1.0,
+    "videoGrid": "media/video_5goc.mp4"
+  },
+  "overlays": [
+    {
+      "type": "graph",
+      "object": "cot-khi",
+      "x": "h_khi_cm",
+      "y": "p_abs_kPa"
+    },
+    {
+      "type": "ruler",
+      "from": [
+        0.095,
+        0.024,
+        0
+      ],
+      "to": [
+        0.095,
+        0.274,
+        0
+      ]
+    }
+  ],
+  "results": [
+    {
+      "symbol": "p(h+h0)",
+      "label": "Tích áp suất – chiều cao cột khí",
+      "value": 2425.7,
+      "uncertainty": 91.0,
+      "unit": "kPa·cm",
+      "method": "Khớp p_abs·(h_khí + h_chết) trên 750 khung từ video đồng bộ 5 góc",
+      "note": "h_chết = 0.5 cm; 3 bậc nén: 103,0 → 133,2 → 160,9 kPa."
+    },
+    {
+      "symbol": "R²",
+      "label": "Hệ số xác định mô hình đẳng nhiệt",
+      "value": 0.9481,
+      "uncertainty": 0.01,
+      "unit": "",
+      "method": "Đối chiếu p_đo từ góc kim áp kế Bourdon với C/(h_khí + h_chết)"
+    },
+    {
+      "symbol": "RMSE_p",
+      "label": "Sai số toàn phương trung bình áp suất",
+      "value": 4.76,
+      "uncertainty": 0.5,
+      "unit": "kPa",
+      "method": "Sai lệch thực nghiệm trên 750 khung (15 khung bị tay che được nội suy)"
+    }
+  ],
+  "provenance": {
+    "session": "02_Video_Goc/Boyle (5 góc quay @ 30 fps, đồng bộ GCC-PHAT <= 0,81 ms)",
+    "cameras": 5,
+    "pipelineVersion": "0.5.0",
+    "method": "Theo doi mat thoang meniscus theo vach thuoc cm + goc kim ap ke Bourdon khu phoi canh elip; khop dang nhiet p_abs*(h_khi + h_chet) = C.",
+    "scaleSource": "Thước 0-30 cm trên giá chuẩn hoá trực tiếp chiều cao cột khí/nước; kích thước bệ bơm & áp kế ước lượng theo tỉ lệ ảnh, chưa đo thước kẹp.",
+    "syncSummary": {
+      "fps": 30,
+      "duration_s": 25.0,
+      "grid_layout": "3x2 (truoc, trai, phai / sau, tren, trong) 1536x576",
+      "angles": {}
+    },
+    "createdAt": "2026-12-01"
+  }
+}
