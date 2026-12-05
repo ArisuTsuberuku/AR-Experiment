@@ -763,6 +763,17 @@ public static class ARLabSetup
                     (mc == null ? "KHONG CO" : $"hien {mc.activeInHierarchy}, vi tri {mc.transform.position}, co {mc.transform.lossyScale}, " +
                     $"man hinh {camX.WorldToViewportPoint(mc.transform.position)}, camera {camX.transform.position}, queue {mc.GetComponent<Renderer>().sharedMaterial.renderQueue}"));
                 LuuAnh(rt, $"23-chup-{eid}-ghep-truoc.png");
+
+                // Góc Trên: camera nhìn xuống (pitch lớn)
+                var pitchF = typeof(XemMoHinh3D).GetField("pitch", an);
+                object pitchCu = pitchF.GetValue(xem3);
+                pitchF.SetValue(xem3, 85f);
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem3, null);
+                await Awaitable.WaitForSecondsAsync(1.5f);
+                Debug.Log($"ARLAB_CHUP {eid} ghep AR tren: goc {app.moPhong.LayGocHienTai?.Invoke()}, man chieu co {GameObject.Find("ManChieuAR")?.transform.lossyScale}");
+                LuuAnh(rt, $"23-chup-{eid}-ghep-tren.png");
+                pitchF.SetValue(xem3, pitchCu);
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem3, null);
                 app.moPhong.BatTatGhepAR(false);
 
                 app.moPhong.BatTatBang(true);
@@ -770,6 +781,11 @@ public static class ARLabSetup
                 app.moPhong.BatTatGhepAR(true);
                 await Awaitable.WaitForSecondsAsync(0.8f);
                 LuuAnh(rt, $"23-chup-{eid}-tuong-tac.png");
+                {
+                    var bangTN = doc.rootVisualElement.Q("bangThiNghiem");
+                    var sv = doc.rootVisualElement.Q<ScrollView>("noiDungThiNghiem");
+                    Debug.Log($"ARLAB_CHUP {eid} bang TN: bang {bangTN.layout}, scroll {sv?.layout} mode {sv?.mode}, viewport {sv?.contentViewport.layout} overflow {sv?.contentViewport.style.overflow.value}, noi dung {sv?.contentContainer.layout}, so con {sv?.contentContainer.childCount}");
+                }
                 app.moPhong.BatTatGhepAR(false);
                 app.moPhong.BatTatBang(false);
             }

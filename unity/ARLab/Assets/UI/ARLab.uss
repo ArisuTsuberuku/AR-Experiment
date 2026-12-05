@@ -846,6 +846,15 @@
   flex-grow: 1;
 }
 
+/* Theme riêng không kèm kiểu mặc định của ScrollView: tự đặt cắt khung + cho nội dung cao theo nội dung để cuộn được */
+.noi-dung-thi-nghiem .unity-scroll-view__content-viewport {
+  overflow: hidden;
+}
+
+.noi-dung-thi-nghiem .unity-scroll-view__content-container {
+  flex-shrink: 0;
+}
+
 .noi-dung-thi-nghiem .unity-scroll-view__content-container > * {
   flex-shrink: 0;
 }

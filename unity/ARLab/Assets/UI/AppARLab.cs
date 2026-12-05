@@ -453,7 +453,8 @@ public class AppARLab : MonoBehaviour
     {
         bool co = moPhong != null && moPhong.CoMoPhong && dangXem != null && !manAR.DangMo;
         bool coVideo = lopVideo != null && lopVideo.CoVideo && dangXem != null && !manAR.DangMo;
-        hangNut3D?.EnableInClassList("an", !co && !coVideo);
+        // Khung video góc đang mở thì ẩn hàng nút (khung đè lên hàng nút; tắt bằng nút Đóng trong khung).
+        hangNut3D?.EnableInClassList("an", (!co && !coVideo) || (coVideo && lopVideo.DangHien));
         nutThiNghiem3D?.EnableInClassList("an", !co);
         nutGhepAR3D?.EnableInClassList("an", !co);
         nutVideo3D?.EnableInClassList("an", !coVideo);

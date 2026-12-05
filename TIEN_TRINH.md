@@ -38,7 +38,24 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 22. **Thầy:** (bổ sung mục 21) đã biên dịch, test và build xong trên HOANGLINH-PC 05/12 (xem nhật ký 15:50). Còn tự thử trên điện thoại: cài `work/build/ARLab.apk` 0.5.1; Ghép AR nhìn từ trên xuống với 3 nút. Nút **Cập nhật** trong app chỉ thử được khi máy đã có 0.5.1 và có bản mới hơn trên máy chủ.
 
+23. **Thầy:** cài `work/build/ARLab.apk` (05/12 17:02, 0.5.1 mã 7, 48,3 MB, khoá phát hành). Thử: (a) mở Boyle → khung video góc tắt sẵn, bấm **Video** mới hiện; (b) Ghép AR, đứng ở trụ cam của từng góc: video che khít dụng cụ; lệch thì kéo **Chỉnh khớp** rồi bấm "Chép thông số" gửi lại; (c) mô hình Boyle mới đặt chéo (bơm +28°, giá −32°) — gói 0.1.1 đã đóng trong APK này.
+
 ## Nhật ký
+
+### 2026-12-05 (17:10, kiểm trên PC) — Vòng 2 PR #1: biên dịch, sửa lỗi giao diện, dựng lại Boyle, build (Claude Code)
+
+HOANGLINH-PC, Unity 6000.6.9f1 batchmode, nhánh `claude/video-de-len-3d-cap-nhat-trong-app` (9361e76 + c6a3498).
+
+- Biên dịch không lỗi. Test EditMode **51/51** đạt (có `KhopMayQuayManChieu`). `KiemTra`, `KiemTraAR`, `KiemTraVideo5`, `ChupGiaoDien` đều OK.
+- `KiemTraVideo5` hỏng 3 mục vì giả định khung video tự mở → sửa kiểm tra: phải tắt sẵn, bấm Video (`lop.BatTat()`) rồi mới kiểm. Không bật lại tự mở.
+- Sửa **màn chiếu Ghép AR chỉ 2 × 1 cm** (ảnh chụp không thấy màn chiếu): hộp bao vật tính cả mặt nhận bóng `BongDo` nên bán kính vật ≈ khoảng cách máy quay → "cửa sổ" co về 0. Nay bỏ `BongDo`, máy quay ảo cách tâm ≥ 1,8 bán kính vật → màn chiếu 35 × 20 cm (Trước), 47 × 26 cm (Trên).
+- Sửa **bảng Thí nghiệm tràn / đè dòng**: theme `ARLab.tss` không kèm kiểu mặc định của ScrollView nên khung không cắt và nội dung không cao theo nội dung. Thêm `overflow: hidden` cho viewport, `flex-shrink: 0` cho content và các khối; hàng nút xuống dòng khi chật.
+- Khung video góc: rộng 70 %, chip 28 px, khung nhỏ bỏ dòng trạng thái; khi khung mở thì ẩn hàng nút Video / Thí nghiệm / Ghép AR (khung đè lên hàng này; tắt bằng Đóng).
+- `ChupGiaoDien` chụp thêm `23-chup-<gói>-video-goc.png`, `-ghep-truoc.png` (yaw 180 = Trước), `-ghep-tren.png`.
+- Boyle: dựng lại `scene.glb` bằng Blender (`--params work/phan-tich/boyle/ket_qua_boyle.json`), 8 472 tam giác. So ảnh `tren.png` với khung TREN video giây 2: cả hai cụm chéo cùng chiều video → giữ **bơm +28°, giá −32°**. `experiment.json` 0.1.0 → **0.1.1** (vẫn draft, không publish).
+- Build: Succeeded, ký khoá phát hành, `work/build/ARLab.apk` 48,3 MB; `aapt`: 0.5.1 / 7, có `REQUEST_INSTALL_PACKAGES`.
+- Ảnh ở Xem 3D: camera xem không đứng đúng chỗ máy quay ảo nên chưa trùng khít; trên điện thoại phải đứng ở trụ cam (cam đậm) hoặc kéo Chỉnh khớp.
+- Chưa phát hành, chưa gộp PR.
 
 ### 2026-12-05 (17:10) — Sửa 3 điểm sau khi thầy thử 0.5.1 (Claude Code, web)
 
