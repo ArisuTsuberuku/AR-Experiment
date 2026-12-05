@@ -36,7 +36,20 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 20. **Thầy quyết định ⏸:** duyệt thêm `"publish": true` cho `experiments/boyle` và `experiments/ostet` để đưa lên Firebase Hosting, và quyết định phát hành app v0.5.0 (`tools/phat_hanh_app.ps1`).
 21. **Thầy:** pull nhánh `claude/video-de-len-3d-cap-nhat-trong-app` (hoặc `main` sau khi gộp PR), build v0.5.1 (mã 7) trên PC ở nhà, mở Boyle / Oersted → Ghép AR, nhìn từ trên xuống: video phải nằm trên mô hình 3D. Thử 3 nút "Video đè lên 3D / Ẩn mô hình 3D / 3D che video". Chạy EditMode test (thêm 2 test mới). Phát hành bằng `tools/phat_hanh_app.ps1` rồi thử nút **Cập nhật** từ bản 0.5.0 / 0.4.1 cũ: tải trong app → Android hỏi cài → cài đè.
 
+22. **Thầy:** (bổ sung mục 21) đã biên dịch, test và build xong trên HOANGLINH-PC 05/12 (xem nhật ký 15:50). Còn tự thử trên điện thoại: cài `work/build/ARLab.apk` 0.5.1; Ghép AR nhìn từ trên xuống với 3 nút. Nút **Cập nhật** trong app chỉ thử được khi máy đã có 0.5.1 và có bản mới hơn trên máy chủ.
+
 ## Nhật ký
+
+### 2026-12-05 (15:50) — Kiểm PR #1 trên PC: biên dịch, test, build 0.5.1 (Claude Code)
+
+Nhánh `claude/video-de-len-3d-cap-nhat-trong-app`, Unity 6000.6.9f1 batchmode trên HOANGLINH-PC.
+
+- Biên dịch: không lỗi. Không phải sửa mã.
+- Test EditMode: 50/50 đạt, gồm `CheDoVideoGhepAR` và `CapNhatTrongApp`.
+- `KiemTra` OK (5 gói), `KiemTraAR` OK (2 lượt nạp / gỡ XR), `ChupGiaoDien` xong 0 (ảnh `work/logs/18-chup-*.png`; lệnh chưa chụp bảng Ghép AR).
+- `SetupAndBuild`: Succeeded, 0 lỗi, ký khoá phát hành → `work/build/ARLab.apk` 48,2 MB. `aapt`: `versionName 0.5.1`, `versionCode 7`, có `android.permission.REQUEST_INSTALL_PACKAGES`.
+- Thiết lập dựng lại `ARLab.unity`, `KhungAR.prefab`, `ProjectSettings.asset` chỉ đổi ID ngẫu nhiên / xuống dòng → đã hoàn tác, không commit.
+- Chưa phát hành, chưa gộp PR.
 
 ### 2026-12-05 (11:20) — Video Ghép AR đè lên mô hình 3D; cập nhật app ngay trong app (Claude Code, web)
 
