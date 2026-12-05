@@ -88,8 +88,9 @@ public static class KhopMayQuay
         if (goc == "tren")
         {
             var cam = tam + Vector3.up * (banKinh * 0.95f * Mathf.Max(0.2f, t.xa) + t.cao);
-            // mép trên khung hình hướng về phía máy "Trước" (như màn chiếu nằm cũ)
-            return (cam, Vector3.down, xoay * Vector3.forward);
+            // Khung "Trên" của video: mép dưới là phía người đứng trước (máy "Trước", +Z) → mép trên hướng −Z.
+            // (bản cũ đặt ngược, hình bị quay 180°)
+            return (cam, Vector3.down, xoay * Vector3.back);
         }
         var viTri = tam + xoay * HuongGoc(goc) * (banKinh * Mathf.Max(0.2f, t.xa)) + Vector3.up * t.cao;
         var huong = (tam - viTri).normalized;
