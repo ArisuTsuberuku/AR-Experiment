@@ -93,10 +93,11 @@ public class MoPhongThiNghiem : MonoBehaviour
             return;
         }
 
-        var b = KhoGoi.HopBao(hop);
-        banKinhGhep = Mathf.Clamp(Mathf.Max(b.size.x, b.size.z) * 1.15f, 0.28f, 0.55f);
-        caoTamMoHinh = Mathf.Clamp(b.center.y - hop.position.y, 0.08f, 0.25f);
+        var b = HopBaoVat(hop);
         banKinhVat = Mathf.Max(b.size.x, b.size.z) * 0.5f;
+        // Máy quay ảo phải đứng ngoài vật (cách tâm ≥ 1,8 bán kính vật), nếu không màn chiếu "cửa sổ" co về 0.
+        banKinhGhep = Mathf.Max(Mathf.Clamp(Mathf.Max(b.size.x, b.size.z) * 1.15f, 0.28f, 0.55f), banKinhVat * 1.8f);
+        caoTamMoHinh = Mathf.Clamp(b.center.y - hop.position.y, 0.08f, 0.25f);
         dinhVat = b.max.y - hop.position.y;
         khop.Clear();
         foreach (var k in new[] { "truoc", "trai", "phai", "sau", "tren" })
@@ -621,7 +622,30 @@ public class MoPhongThiNghiem : MonoBehaviour
             VeChinhKhop();
         }
 
+        // Bảng có max-height: không cho khối nào co lại (co thì các dòng đè lên nhau), phần thừa cuộn trong ScrollView.
+        KhongCo(noiDung);
         ApDungNgayMotKhung();
+    }
+
+    // Hộp bao của riêng dụng cụ: bỏ mặt nhận bóng "BongDo" (rộng gấp mấy lần vật) và nhóm Ghép AR.
+    static Bounds HopBaoVat(Transform hop)
+    {
+        Bounds? b = null;
+        foreach (var r in hop.GetComponentsInChildren<Renderer>())
+        {
+            if (r.name == "BongDo" || r.name == "ManChieuAR" || r.name.StartsWith("MayQuayAo_")) continue;
+            if (b == null) b = r.bounds; else { var x = b.Value; x.Encapsulate(r.bounds); b = x; }
+        }
+        return b ?? new Bounds(hop.position, Vector3.zero);
+    }
+
+    static void KhongCo(VisualElement e)
+    {
+        foreach (var c in e.Children())
+        {
+            c.style.flexShrink = 0;
+            if (!(c is Slider || c is Button || c.ClassListContains("tn-hang"))) KhongCo(c);
+        }
     }
 
     // Chỉnh khớp máy quay ảo cho từng góc: kéo đến khi vật trong video trùng mô hình 3D. Lưu trong máy theo gói.

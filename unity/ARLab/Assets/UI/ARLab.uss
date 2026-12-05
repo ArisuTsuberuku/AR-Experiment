@@ -581,10 +581,10 @@
 
 .lop-video {
   position: absolute;
-  top: 120px;
+  top: 104px;
   right: 12px;
-  left: 12px;
-  padding: 8px;
+  width: 70%;
+  padding: 6px;
   border-radius: 18px;
   border-width: 1px;
   border-color: var(--vien);
@@ -622,6 +622,15 @@
   -unity-text-align: middle-center;
 }
 
+/* Khung nhỏ: chip đang chọn đã cho biết góc, bỏ dòng trạng thái để khung không đè hàng nút và bảng dưới */
+#chuVideo {
+  display: none;
+}
+
+.lop-video--lon #chuVideo {
+  display: flex;
+}
+
 .chu-video {
   margin-top: 6px;
   color: var(--chu-phu);
@@ -637,16 +646,16 @@
 }
 
 .nut-goc-video {
-  height: 32px;
+  height: 28px;
   min-width: 0;
-  margin: 3px;
-  padding: 0 12px;
-  border-radius: 16px;
+  margin: 2px;
+  padding: 0 9px;
+  border-radius: 14px;
   border-width: 1px;
   border-color: var(--vien);
   background-color: var(--nen-the);
   color: var(--chu);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .nut-phat-luoi {
@@ -843,6 +852,7 @@
 
 .tn-hang {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   margin-bottom: 8px;
 }
