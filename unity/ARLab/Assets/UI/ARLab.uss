@@ -581,14 +581,14 @@
 
 .lop-video {
   position: absolute;
-  top: 124px;
-  right: 16px;
-  width: 46%;
-  padding: 6px;
-  border-radius: 16px;
+  top: 120px;
+  right: 12px;
+  left: 12px;
+  padding: 8px;
+  border-radius: 18px;
   border-width: 1px;
   border-color: var(--vien);
-  background-color: var(--kinh);
+  background-color: rgba(14, 17, 22, 0.88);
 }
 
 .lop-video--lon {
@@ -596,7 +596,6 @@
   right: 0;
   bottom: 0;
   left: 0;
-  width: auto;
   padding: 36px 8px 24px 8px;
   border-radius: 0;
   border-width: 0;
@@ -604,47 +603,57 @@
 }
 
 .o-video {
-  height: 90px;
-  border-radius: 10px;
+  height: 190px;
+  border-radius: 12px;
   background-color: #000000;
   justify-content: center;
+  -unity-background-scale-mode: scale-to-fit;
 }
 
 .lop-video--lon .o-video {
   flex-grow: 1;
+  height: auto;
 }
 
 .chu-thay-video {
   color: var(--chu-phu);
-  font-size: 10px;
+  font-size: 12px;
   white-space: normal;
   -unity-text-align: middle-center;
 }
 
 .chu-video {
-  margin-top: 4px;
-  color: var(--chu);
-  font-size: 10px;
+  margin-top: 6px;
+  color: var(--chu-phu);
+  font-size: 12px;
   white-space: normal;
 }
 
 .hang-nut-video {
   flex-direction: row;
   flex-wrap: wrap;
-  margin-top: 2px;
+  align-items: center;
+  margin-top: 4px;
 }
 
 .nut-goc-video {
-  height: 24px;
+  height: 32px;
   min-width: 0;
-  margin: 2px;
-  padding: 0 6px;
-  border-radius: 10px;
+  margin: 3px;
+  padding: 0 12px;
+  border-radius: 16px;
   border-width: 1px;
   border-color: var(--vien);
   background-color: var(--nen-the);
   color: var(--chu);
-  font-size: 10px;
+  font-size: 13px;
+}
+
+.nut-phat-luoi {
+  min-width: 64px;
+  background-color: var(--nhan);
+  color: var(--chu-tren-nhan);
+  border-width: 0;
 }
 
 .nut-goc-video--chon {

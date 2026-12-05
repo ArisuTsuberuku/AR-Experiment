@@ -40,6 +40,17 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 ## Nhật ký
 
+### 2026-12-05 (17:10) — Sửa 3 điểm sau khi thầy thử 0.5.1 (Claude Code, web)
+
+Thầy thử 0.5.1 trên điện thoại: (1) khung video nhỏ bật sẵn, nhỏ và xấu; (2) màn chiếu Ghép AR vẫn nằm sau vật — muốn đứng đúng góc thì video chồng khít lên dụng cụ 3D; (3) góc đặt dụng cụ / thao tác chưa khớp 100% với video.
+
+- (1) `LopVideo.cs`: khung video nhỏ mặc định **tắt**, video lưới vẫn nạp sẵn cho Ghép AR (không bị dừng khi tắt khung nhờ `GiuVideoChay`). Nút **Video** mới ở hàng nút màn Xem 3D. Khung làm lại: rộng gần hết màn, video cao 190 px, nút to 32 px; thay kí tự "❚❚ ▶ ✕" (font không có, hiện ô trống) bằng chữ "Dừng / Phát / Đóng".
+- (2) `KhopMayQuay.cs` (mới) + `MoPhongThiNghiem.cs`: màn chiếu thành "cửa sổ" của máy quay — đặt ngay trước mặt gần của vật trên trục ngắm, vuông góc trục ngắm, rộng = 2·k·tan(FOV/2), 16:9; đặc 100% theo mặc định. Đứng đúng chỗ máy quay thì vật trong video phủ đúng lên mô hình.
+- (3) Bảng Ghép AR có **Chỉnh khớp** cho từng góc: Xa/gần, Cao/thấp, Xoay quanh vật, Góc ống kính; lưu trong máy theo gói; nút "Chép thông số" chép JSON để gửi lại. Khớp 100% cần vị trí thật của 5 máy quay lúc quay (chưa có trong gói; thêm vào gói là đổi định dạng ⏸).
+- Test EditMode thêm `KhopMayQuayManChieu`.
+
+Kiểm tra: chưa biên dịch (phiên web) → chuyển cho phiên trên PC nhà build và chụp giao diện.
+
 ### 2026-12-05 (15:50) — Kiểm PR #1 trên PC: biên dịch, test, build 0.5.1 (Claude Code)
 
 Nhánh `claude/video-de-len-3d-cap-nhat-trong-app`, Unity 6000.6.9f1 batchmode trên HOANGLINH-PC.

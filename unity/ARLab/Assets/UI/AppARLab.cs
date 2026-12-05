@@ -40,7 +40,7 @@ public class AppARLab : MonoBehaviour
     GoiThiNghiem dangXem;
     GltfImport moHinh;
     Transform hopMoHinh;
-    Button nutAR, nutThiNghiem3D, nutGhepAR3D;
+    Button nutAR, nutThiNghiem3D, nutGhepAR3D, nutVideo3D;
     VisualElement hangNut3D;
     float chieuCao;
     int luotNap;
@@ -105,6 +105,10 @@ public class AppARLab : MonoBehaviour
         hangNut3D = r.Q("hangNut3D");
         nutThiNghiem3D = r.Q<Button>("nutThiNghiem3D");
         nutGhepAR3D = r.Q<Button>("nutGhepAR3D");
+        nutVideo3D = r.Q<Button>("nutVideo3D");
+        if (nutVideo3D != null) nutVideo3D.clicked += () => lopVideo.BatTat();
+        lopVideo.GiuVideoChay = () => moPhong != null && moPhong.DangGhepAR;
+        lopVideo.DoiHienThi += CapNhatNut3D;
         if (moPhong != null)
         {
             moPhong.Gan(r);
@@ -448,7 +452,12 @@ public class AppARLab : MonoBehaviour
     void CapNhatNut3D()
     {
         bool co = moPhong != null && moPhong.CoMoPhong && dangXem != null && !manAR.DangMo;
-        hangNut3D?.EnableInClassList("an", !co);
+        bool coVideo = lopVideo != null && lopVideo.CoVideo && dangXem != null && !manAR.DangMo;
+        hangNut3D?.EnableInClassList("an", !co && !coVideo);
+        nutThiNghiem3D?.EnableInClassList("an", !co);
+        nutGhepAR3D?.EnableInClassList("an", !co);
+        nutVideo3D?.EnableInClassList("an", !coVideo);
+        nutVideo3D?.EnableInClassList("nut-cong-cu--bat", coVideo && lopVideo.DangHien);
         nutThiNghiem3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangHienBang);
         nutGhepAR3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangGhepAR);
     }
