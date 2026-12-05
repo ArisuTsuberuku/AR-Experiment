@@ -581,14 +581,14 @@
 
 .lop-video {
   position: absolute;
-  top: 124px;
-  right: 16px;
-  width: 46%;
+  top: 104px;
+  right: 12px;
+  width: 70%;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: 18px;
   border-width: 1px;
   border-color: var(--vien);
-  background-color: var(--kinh);
+  background-color: rgba(14, 17, 22, 0.88);
 }
 
 .lop-video--lon {
@@ -596,7 +596,6 @@
   right: 0;
   bottom: 0;
   left: 0;
-  width: auto;
   padding: 36px 8px 24px 8px;
   border-radius: 0;
   border-width: 0;
@@ -604,47 +603,66 @@
 }
 
 .o-video {
-  height: 90px;
-  border-radius: 10px;
+  height: 190px;
+  border-radius: 12px;
   background-color: #000000;
   justify-content: center;
+  -unity-background-scale-mode: scale-to-fit;
 }
 
 .lop-video--lon .o-video {
   flex-grow: 1;
+  height: auto;
 }
 
 .chu-thay-video {
   color: var(--chu-phu);
-  font-size: 10px;
+  font-size: 12px;
   white-space: normal;
   -unity-text-align: middle-center;
 }
 
+/* Khung nhỏ: chip đang chọn đã cho biết góc, bỏ dòng trạng thái để khung không đè hàng nút và bảng dưới */
+#chuVideo {
+  display: none;
+}
+
+.lop-video--lon #chuVideo {
+  display: flex;
+}
+
 .chu-video {
-  margin-top: 4px;
-  color: var(--chu);
-  font-size: 10px;
+  margin-top: 6px;
+  color: var(--chu-phu);
+  font-size: 12px;
   white-space: normal;
 }
 
 .hang-nut-video {
   flex-direction: row;
   flex-wrap: wrap;
-  margin-top: 2px;
+  align-items: center;
+  margin-top: 4px;
 }
 
 .nut-goc-video {
-  height: 24px;
+  height: 28px;
   min-width: 0;
   margin: 2px;
-  padding: 0 6px;
-  border-radius: 10px;
+  padding: 0 9px;
+  border-radius: 14px;
   border-width: 1px;
   border-color: var(--vien);
   background-color: var(--nen-the);
   color: var(--chu);
-  font-size: 10px;
+  font-size: 12px;
+}
+
+.nut-phat-luoi {
+  min-width: 64px;
+  background-color: var(--nhan);
+  color: var(--chu-tren-nhan);
+  border-width: 0;
 }
 
 .nut-goc-video--chon {
@@ -828,12 +846,22 @@
   flex-grow: 1;
 }
 
+/* Theme riêng không kèm kiểu mặc định của ScrollView: tự đặt cắt khung + cho nội dung cao theo nội dung để cuộn được */
+.noi-dung-thi-nghiem .unity-scroll-view__content-viewport {
+  overflow: hidden;
+}
+
+.noi-dung-thi-nghiem .unity-scroll-view__content-container {
+  flex-shrink: 0;
+}
+
 .noi-dung-thi-nghiem .unity-scroll-view__content-container > * {
   flex-shrink: 0;
 }
 
 .tn-hang {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   margin-bottom: 8px;
 }

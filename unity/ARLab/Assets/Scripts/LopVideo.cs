@@ -24,6 +24,12 @@ public class LopVideo : MonoBehaviour
     public readonly List<string> LenhDaGui = new List<string>();
 
     public TrinhPhatVideoLuoi videoLuoi;
+    /// <summary>Trả true khi nơi khác (Ghép AR) đang cần video lưới chạy: tắt khung nhỏ không được dừng video.</summary>
+    public Func<bool> GiuVideoChay;
+    /// <summary>Khung bật / tắt (để nút Video đổi màu).</summary>
+    public event Action DoiHienThi;
+
+    const string ChuDung = "Dừng", ChuPhat = "Phát";
 
     public bool CoVideo => ma.Count > 0 || dungLuoi;
     public bool DangDungLuoi => dungLuoi;
@@ -62,7 +68,7 @@ public class LopVideo : MonoBehaviour
                 if (videoLuoi == null || !dungLuoi) return;
                 if (videoLuoi.DangPhat) videoLuoi.TamDung();
                 else videoLuoi.Phat();
-                nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+                nutPhatLuoi.text = videoLuoi.DangPhat ? ChuDung : ChuPhat;
             };
         }
 
@@ -77,7 +83,7 @@ public class LopVideo : MonoBehaviour
         nutTuDong = new Button(() => DatTuDong(!tuDong)) { text = "Tự động" };
         nutTuDong.AddToClassList("nut-goc-video");
         hang.Add(nutTuDong);
-        nutDong = new Button(() => { if (lon) DatLon(false); else Hien(false); }) { text = "✕" };
+        nutDong = new Button(() => { if (lon) DatLon(false); else Hien(false); }) { text = "Đóng" };
         nutDong.AddToClassList("nut-goc-video");
         hang.Add(nutDong);
         // chạm khung (trong Editor hoặc khi chạy video lưới; trên máy WebView nhận chạm và báo "cham")
@@ -111,15 +117,9 @@ public class LopVideo : MonoBehaviour
 #endif
         }
 
-        if (dungLuoi)
-        {
-            Hien(true);
-            MoLuoiAsync(g, luotMo);
-        }
-        else
-        {
-            Hien(CoVideo);
-        }
+        // Khung video nhỏ mặc định TẮT (góp ý 05/12); bật bằng nút Video. Video lưới vẫn nạp sẵn cho Ghép AR.
+        Hien(false);
+        if (dungLuoi) MoLuoiAsync(g, luotMo);
     }
 
     async void MoLuoiAsync(GoiThiNghiem g, int luot)
@@ -132,7 +132,8 @@ public class LopVideo : MonoBehaviour
             videoLuoi.Mo(path, g.ThoiLuongVideo);
             if (oVideo != null && videoLuoi.AnhGocHienTai != null)
                 oVideo.style.backgroundImage = Background.FromRenderTexture(videoLuoi.AnhGocHienTai);
-            if (nutPhatLuoi != null) nutPhatLuoi.text = "❚❚";
+            if (!DangHien && !(GiuVideoChay?.Invoke() ?? false)) videoLuoi.TamDung();
+            if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? ChuDung : ChuPhat;
             Chieu(gocNhin ?? "truoc");
         }
         catch (Exception e)
@@ -167,13 +168,14 @@ public class LopVideo : MonoBehaviour
     {
         bat &= CoVideo;
         lop.EnableInClassList("an", !bat);
+        DoiHienThi?.Invoke();
         if (dungLuoi)
         {
             if (videoLuoi != null)
             {
                 if (bat && !tamDung) videoLuoi.Phat();
-                else videoLuoi.TamDung();
-                if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+                else if (!(GiuVideoChay?.Invoke() ?? false) || tamDung) videoLuoi.TamDung();
+                if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? ChuDung : ChuPhat;
             }
             KhopKhung();
             return;
@@ -188,8 +190,9 @@ public class LopVideo : MonoBehaviour
         tamDung = dung;
         if (dungLuoi && videoLuoi != null)
         {
-            if (!dung && DangHien) videoLuoi.Phat();
-            else videoLuoi.TamDung();
+            bool canChay = DangHien || (GiuVideoChay?.Invoke() ?? false);
+            if (!dung && canChay) videoLuoi.Phat();
+            else if (dung || !canChay) videoLuoi.TamDung();
             return;
         }
         CapNhatWeb();
@@ -217,7 +220,7 @@ public class LopVideo : MonoBehaviour
         {
             float t = videoLuoi.ThoiGian, d = videoLuoi.ThoiLuong;
             chuThoiGianLuoi.text = $"{DinhDangGiay(t)} / {DinhDangGiay(d)}";
-            if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? "❚❚" : "▶";
+            if (nutPhatLuoi != null) nutPhatLuoi.text = videoLuoi.DangPhat ? ChuDung : ChuPhat;
         }
         if (!DangHien || !tuDong || LayGocNhin == null) return;
         string k = LayGocNhin();

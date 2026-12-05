@@ -6,6 +6,8 @@ Shader "ARLab/CatO5Goc"
         _MainTex ("Video lưới 3x2", 2D) = "black" {}
         _TileRect ("Vùng ô (uMin, vMin, uSize, vSize)", Vector) = (0, 0.5, 0.3333333, 0.5)
         _Alpha ("Độ mờ", Range(0, 1)) = 1.0
+        // 4 = LessEqual (bị mô hình 3D che như vật thật); 8 = Always (video luôn vẽ đè lên mô hình 3D).
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
     }
     SubShader
     {
@@ -15,6 +17,7 @@ Shader "ARLab/CatO5Goc"
             Name "CatO5Goc"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite Off
+            ZTest [_ZTest]
             Cull Off
             Blend SrcAlpha OneMinusSrcAlpha
 

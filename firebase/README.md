@@ -48,3 +48,13 @@ Giới hạn hiện tại: mỗi lần deploy thay cả trang, nên máy chủ c
 Quay lại bản trước: Firebase console → Hosting → lịch sử phát hành → Rollback.
 
 Không đưa khoá dịch vụ, token vào repo.
+
+## Cài đặt từ xa trong `app.json` (không cần cài lại app)
+
+Ngoài các trường của kênh cập nhật (`phienBan`, `maPhienBan`, `toiThieu`, `url`, `ghiChu`), `tools/app.json` có thêm cài đặt app đọc mỗi lần mở (từ bản 0.5.1):
+
+| Trường | Giá trị | Tác dụng |
+|---|---|---|
+| `videoGhepAR` | `tren` (mặc định), `an3D`, `sau` | Màn chiếu video trong Ghép AR: đè lên mô hình 3D / tạm ẩn mô hình 3D / bị mô hình 3D che như cũ. Người dùng tự chọn trong bảng Ghép AR thì lựa chọn đó được giữ. |
+
+Sửa `tools/app.json`, commit, push `main` → workflow đưa lên máy chủ; app áp dụng ở lần mở Ghép AR kế tiếp. App cũ bỏ qua trường lạ, không lỗi.

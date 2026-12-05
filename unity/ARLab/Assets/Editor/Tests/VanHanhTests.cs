@@ -50,4 +50,83 @@ public class VanHanhTests
             Directory.Delete(thu, true);
         }
     }
+
+    [Test]
+    public void CheDoVideoGhepAR()
+    {
+        Assert.AreEqual("tren", CheDoVideoGhep.Chon("", ""), "mặc định: video đè lên 3D");
+        Assert.AreEqual("an3D", CheDoVideoGhep.Chon("", "an3D"), "máy chủ đổi mặc định");
+        Assert.AreEqual("sau", CheDoVideoGhep.Chon("sau", "an3D"), "lựa chọn người dùng thắng máy chủ");
+        Assert.AreEqual("tren", CheDoVideoGhep.Chon("lung tung", "sai"), "giá trị sai bỏ qua");
+
+        var sh = Shader.Find("ARLab/CatO5Goc");
+        Assert.IsNotNull(sh, "thiếu shader ARLab/CatO5Goc");
+        var m = new Material(sh);
+        try
+        {
+            CheDoVideoGhep.ApDung(m, "tren");
+            Assert.AreEqual((float)UnityEngine.Rendering.CompareFunction.Always, m.GetFloat("_ZTest"));
+            Assert.AreEqual(CheDoVideoGhep.HangDoiTren, m.renderQueue);
+            CheDoVideoGhep.ApDung(m, "sau");
+            Assert.AreEqual((float)UnityEngine.Rendering.CompareFunction.LessEqual, m.GetFloat("_ZTest"));
+            Assert.AreEqual(CheDoVideoGhep.HangDoiThuong, m.renderQueue);
+        }
+        finally { Object.DestroyImmediate(m); }
+
+        var t = JsonUtility.FromJson<BanApp.ThongTin>("{\"maPhienBan\":7,\"videoGhepAR\":\"an3D\"}");
+        Assert.AreEqual("an3D", t.videoGhepAR, "app.json đọc được cài đặt từ xa");
+    }
+
+    [Test]
+    public void CapNhatTrongApp()
+    {
+        Assert.AreEqual("ARLab-0.5.1.apk", CapNhatApp.TenTep("0.5.1"));
+        Assert.AreEqual("ARLab-0.5_1.apk", CapNhatApp.TenTep("0.5/1"), "không để ký tự đường dẫn lọt vào tên tệp");
+        Assert.AreEqual("ARLab-moi.apk", CapNhatApp.TenTep(null));
+        Assert.AreEqual("Đang tải 1,0 / 4,0 MB (25%)", CapNhatApp.ChuTienDo(1048576, 4 * 1048576));
+        StringAssert.StartsWith("Đang tải 2,0 MB", CapNhatApp.ChuTienDo(2 * 1048576, -1));
+    }
+
+    [Test]
+    public void KhopMayQuayManChieu()
+    {
+        // Máy "Trước" mặc định nằm ở +Z, ngắm vào tâm mô hình
+        var (cam, huong, len) = KhopMayQuay.TuThe("truoc", null, 0.4f, 0.1f);
+        Assert.AreEqual(0.4f, cam.z, 1e-4f);
+        Assert.AreEqual(0.1f, cam.y, 1e-4f);
+        Assert.AreEqual(-1f, huong.z, 1e-4f);
+
+        // Màn chiếu nằm trên trục ngắm, rộng đúng 2·k·tan(fov/2), tỉ lệ 16:9
+        var (vt, xoay, kt) = KhopMayQuay.ManChieu(cam, huong, len, 0.2f, 90f);
+        Assert.AreEqual(0.2f, vt.z, 1e-4f);
+        Assert.AreEqual(0.4f, kt.x, 1e-4f);
+        Assert.AreEqual(0.4f * 9f / 16f, kt.y, 1e-4f);
+        Assert.Greater(Vector3.Dot(xoay * Vector3.forward, huong), 0.999f, "trục +Z của màn chiếu theo hướng ngắm");
+
+        // Màn chiếu ở trước mặt gần của vật
+        float kc = KhopMayQuay.KhoangCachToiVat("truoc", cam, 0.1f, 0.12f, 0.25f);
+        Assert.AreEqual(0.4f - 0.12f - 0.005f, kc, 1e-4f);
+
+        // Góc Trên: nhìn thẳng xuống, màn chiếu ngay trên đỉnh vật
+        var (camT, huongT, lenT) = KhopMayQuay.TuThe("tren", null, 0.4f, 0.1f);
+        Assert.AreEqual(-1f, huongT.y, 1e-4f);
+        Assert.AreEqual(-1f, lenT.z, 1e-4f, "mép trên khung Trên hướng ra sau (−Z), mép dưới về phía máy Trước");
+        var (_, xoayT, _) = KhopMayQuay.ManChieu(camT, huongT, lenT, 0.1f, 64f);
+        Assert.Less((xoayT * Vector3.right).x, -0.999f, "chiều phải của khung Trên = −X Unity (phía giá ống, như khung Trước)");
+        Assert.AreEqual(camT.y - 0.25f - 0.005f, KhopMayQuay.KhoangCachToiVat("tren", camT, 0.1f, 0.12f, 0.25f), 1e-4f);
+
+        // Chỉnh khớp: xoay 90° quanh vật đưa máy Trước sang phía +X
+        var t = new ThongSoMayQuay { goc = "truoc", lechDo = 90f, cao = 0.05f, xa = 1.5f };
+        var (cam2, _, _) = KhopMayQuay.TuThe("truoc", t, 0.4f, 0.1f);
+        Assert.AreEqual(0.6f, cam2.x, 1e-3f);
+        Assert.AreEqual(0.15f, cam2.y, 1e-4f);
+
+        // Lưu / đọc / đặt lại theo gói
+        KhopMayQuay.Luu("__test", t);
+        Assert.AreEqual(90f, KhopMayQuay.Lay("__test", "truoc").lechDo, 1e-4f);
+        StringAssert.Contains("lechDo", KhopMayQuay.XuatJson("__test"));
+        KhopMayQuay.DatLai("__test", "truoc");
+        Assert.AreEqual(0f, KhopMayQuay.Lay("__test", "truoc").lechDo, 1e-4f);
+        PlayerPrefs.DeleteKey("ARLAB_khopMayQuay___test");
+    }
 }

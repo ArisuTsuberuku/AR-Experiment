@@ -79,8 +79,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.5.0";
-        PlayerSettings.Android.bundleVersionCode = 6;
+        PlayerSettings.bundleVersion = "0.5.1";
+        PlayerSettings.Android.bundleVersionCode = 7;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -741,11 +741,51 @@ public static class ARLabSetup
                 typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new object[] { eg });
                 await Awaitable.WaitForSecondsAsync(3.5f);
                 LuuAnh(rt, $"23-chup-{eid}-3d.png");
+
+                // Khung video góc (mặc định tắt) bật bằng nút Video: chụp kiểu mới
+                if (app.lopVideo.DangHien) throw new Exception("khung video tu mo khi vao chi tiet " + eid);
+                if (doc.rootVisualElement.Q<Button>("nutVideo3D") == null) throw new Exception("thieu nut Video o Xem 3D");
+                app.lopVideo.BatTat();   // cùng việc nút Video làm
+                await Awaitable.WaitForSecondsAsync(1.5f);
+                MoTaGiaoDien(doc.rootVisualElement, eid + " video goc");
+                LuuAnh(rt, $"23-chup-{eid}-video-goc.png");
+                app.lopVideo.Hien(false);
+
+                // Ghép AR ở Xem 3D, camera ảo đặt ở góc Trước: màn chiếu phải che khít mô hình
+                var xem3 = Object.FindAnyObjectByType<XemMoHinh3D>();
+                typeof(XemMoHinh3D).GetField("yaw", an).SetValue(xem3, 180f);   // yaw 180 = góc Trước (yaw 0 = Sau)
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem3, null);
+                app.moPhong.BatTatGhepAR(true);
+                await Awaitable.WaitForSecondsAsync(1.5f);
+                var mc = GameObject.Find("ManChieuAR");
+                var camX = xem3.GetComponent<Camera>();
+                Debug.Log($"ARLAB_CHUP {eid} ghep AR: goc {app.moPhong.LayGocHienTai?.Invoke()}, man chieu " +
+                    (mc == null ? "KHONG CO" : $"hien {mc.activeInHierarchy}, vi tri {mc.transform.position}, co {mc.transform.lossyScale}, " +
+                    $"man hinh {camX.WorldToViewportPoint(mc.transform.position)}, camera {camX.transform.position}, queue {mc.GetComponent<Renderer>().sharedMaterial.renderQueue}"));
+                LuuAnh(rt, $"23-chup-{eid}-ghep-truoc.png");
+
+                // Góc Trên: camera nhìn xuống (pitch lớn)
+                var pitchF = typeof(XemMoHinh3D).GetField("pitch", an);
+                object pitchCu = pitchF.GetValue(xem3);
+                pitchF.SetValue(xem3, 85f);
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem3, null);
+                await Awaitable.WaitForSecondsAsync(1.5f);
+                Debug.Log($"ARLAB_CHUP {eid} ghep AR tren: goc {app.moPhong.LayGocHienTai?.Invoke()}, man chieu co {GameObject.Find("ManChieuAR")?.transform.lossyScale}");
+                LuuAnh(rt, $"23-chup-{eid}-ghep-tren.png");
+                pitchF.SetValue(xem3, pitchCu);
+                typeof(XemMoHinh3D).GetMethod("DatCamera", an).Invoke(xem3, null);
+                app.moPhong.BatTatGhepAR(false);
+
                 app.moPhong.BatTatBang(true);
                 app.moPhong.DatCheDoTuongTac(true);
                 app.moPhong.BatTatGhepAR(true);
                 await Awaitable.WaitForSecondsAsync(0.8f);
                 LuuAnh(rt, $"23-chup-{eid}-tuong-tac.png");
+                {
+                    var bangTN = doc.rootVisualElement.Q("bangThiNghiem");
+                    var sv = doc.rootVisualElement.Q<ScrollView>("noiDungThiNghiem");
+                    Debug.Log($"ARLAB_CHUP {eid} bang TN: bang {bangTN.layout}, scroll {sv?.layout} mode {sv?.mode}, viewport {sv?.contentViewport.layout} overflow {sv?.contentViewport.style.overflow.value}, noi dung {sv?.contentContainer.layout}, so con {sv?.contentContainer.childCount}");
+                }
                 app.moPhong.BatTatGhepAR(false);
                 app.moPhong.BatTatBang(false);
             }
@@ -1089,7 +1129,11 @@ public static class ARLabSetup
             // 2. Xem 3D: kéo xoay (đổi yaw camera ảo) là đổi video
             typeof(AppARLab).GetMethod("MoChiTiet", an).Invoke(app, new object[] { g });
             await Awaitable.WaitForSecondsAsync(5f);
-            if (!lop.DangHien) Sai("mo chi tiet goi co link nhung khung video khong hien");
+            // Khung video mặc định tắt (05/12): bấm nút Video như người dùng rồi mới kiểm.
+            if (lop.DangHien) Sai("khung video tu mo khi vao chi tiet (phai mac dinh tat)");
+            lop.BatTat();
+            await Awaitable.WaitForSecondsAsync(1f);
+            if (!lop.DangHien) Sai("bam Video nhung khung video khong hien");
             var xem = Object.FindAnyObjectByType<XemMoHinh3D>();
             var yaw = typeof(XemMoHinh3D).GetField("yaw", an);
             var gocXem = new List<string>();
@@ -1140,6 +1184,7 @@ public static class ARLabSetup
             // 4. Góc thiếu link: Sau → Trái, Trên → Trước; chip ghi rõ
             KhoVideo5Goc.Ghi(g.id, MaThu.Where(kv => kv.Key != "sau" && kv.Key != "tren").ToDictionary(kv => kv.Key, kv => kv.Value));
             lop.Mo(g);
+            lop.BatTat();   // mở lại thì khung mặc định tắt: bấm Video
             foreach (var (key, az, ngang, cao, chieu) in new[] { ("sau", 180f, 0.5f, 0.3f, "trai"), ("tren", 30f, 0.15f, 0.9f, "truoc") })
             {
                 await DatCamera(az, ngang, cao);

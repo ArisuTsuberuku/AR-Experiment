@@ -34,8 +34,68 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 18. **Thầy:** cài thử `work/build/ARLab.apk` v0.5.0 (mã 6, 48,22 MB, ký cùng khoá phát hành) để thử 2 thí nghiệm Boyle & Oersted (Theo video / Tương tác AR / Ghép AR).
 19. **Thầy:** đo kích thước thật 2 bộ thí nghiệm và xác nhận bán kính $R$, số vòng $N$ cuộn dây la bàn tang Oersted để chốt giá trị $B_0$ tuyệt đối.
 20. **Thầy quyết định ⏸:** duyệt thêm `"publish": true` cho `experiments/boyle` và `experiments/ostet` để đưa lên Firebase Hosting, và quyết định phát hành app v0.5.0 (`tools/phat_hanh_app.ps1`).
+21. **Thầy:** pull nhánh `claude/video-de-len-3d-cap-nhat-trong-app` (hoặc `main` sau khi gộp PR), build v0.5.1 (mã 7) trên PC ở nhà, mở Boyle / Oersted → Ghép AR, nhìn từ trên xuống: video phải nằm trên mô hình 3D. Thử 3 nút "Video đè lên 3D / Ẩn mô hình 3D / 3D che video". Chạy EditMode test (thêm 2 test mới). Phát hành bằng `tools/phat_hanh_app.ps1` rồi thử nút **Cập nhật** từ bản 0.5.0 / 0.4.1 cũ: tải trong app → Android hỏi cài → cài đè.
+
+22. **Thầy:** (bổ sung mục 21) đã biên dịch, test và build xong trên HOANGLINH-PC 05/12 (xem nhật ký 15:50). Còn tự thử trên điện thoại: cài `work/build/ARLab.apk` 0.5.1; Ghép AR nhìn từ trên xuống với 3 nút. Nút **Cập nhật** trong app chỉ thử được khi máy đã có 0.5.1 và có bản mới hơn trên máy chủ.
+
+23. **Thầy:** cài `work/build/ARLab.apk` (05/12 17:02, 0.5.1 mã 7, 48,3 MB, khoá phát hành). Thử: (a) mở Boyle → khung video góc tắt sẵn, bấm **Video** mới hiện; (b) Ghép AR, đứng ở trụ cam của từng góc: video che khít dụng cụ; lệch thì kéo **Chỉnh khớp** rồi bấm "Chép thông số" gửi lại; (c) mô hình Boyle mới đặt chéo (bơm +28°, giá −32°) — gói 0.1.1 đã đóng trong APK này.
 
 ## Nhật ký
+
+### 2026-12-05 (17:10, kiểm trên PC) — Vòng 2 PR #1: biên dịch, sửa lỗi giao diện, dựng lại Boyle, build (Claude Code)
+
+HOANGLINH-PC, Unity 6000.6.9f1 batchmode, nhánh `claude/video-de-len-3d-cap-nhat-trong-app` (9361e76 + c6a3498).
+
+- Biên dịch không lỗi. Test EditMode **51/51** đạt (có `KhopMayQuayManChieu`). `KiemTra`, `KiemTraAR`, `KiemTraVideo5`, `ChupGiaoDien` đều OK.
+- `KiemTraVideo5` hỏng 3 mục vì giả định khung video tự mở → sửa kiểm tra: phải tắt sẵn, bấm Video (`lop.BatTat()`) rồi mới kiểm. Không bật lại tự mở.
+- Sửa **màn chiếu Ghép AR chỉ 2 × 1 cm** (ảnh chụp không thấy màn chiếu): hộp bao vật tính cả mặt nhận bóng `BongDo` nên bán kính vật ≈ khoảng cách máy quay → "cửa sổ" co về 0. Nay bỏ `BongDo`, máy quay ảo cách tâm ≥ 1,8 bán kính vật → màn chiếu 35 × 20 cm (Trước), 47 × 26 cm (Trên).
+- Sửa **bảng Thí nghiệm tràn / đè dòng**: theme `ARLab.tss` không kèm kiểu mặc định của ScrollView nên khung không cắt và nội dung không cao theo nội dung. Thêm `overflow: hidden` cho viewport, `flex-shrink: 0` cho content và các khối; hàng nút xuống dòng khi chật.
+- Khung video góc: rộng 70 %, chip 28 px, khung nhỏ bỏ dòng trạng thái; khi khung mở thì ẩn hàng nút Video / Thí nghiệm / Ghép AR (khung đè lên hàng này; tắt bằng Đóng).
+- `ChupGiaoDien` chụp thêm `23-chup-<gói>-video-goc.png`, `-ghep-truoc.png` (yaw 180 = Trước), `-ghep-tren.png`.
+- Boyle: dựng lại `scene.glb` bằng Blender (`--params work/phan-tich/boyle/ket_qua_boyle.json`), 8 472 tam giác. So ảnh `tren.png` với khung TREN video giây 2: cả hai cụm chéo cùng chiều video → giữ **bơm +28°, giá −32°**. `experiment.json` 0.1.0 → **0.1.1** (vẫn draft, không publish).
+- Build: Succeeded, ký khoá phát hành, `work/build/ARLab.apk` 48,3 MB; `aapt`: 0.5.1 / 7, có `REQUEST_INSTALL_PACKAGES`.
+- Ảnh ở Xem 3D: camera xem không đứng đúng chỗ máy quay ảo nên chưa trùng khít; trên điện thoại phải đứng ở trụ cam (cam đậm) hoặc kéo Chỉnh khớp.
+- Chưa phát hành, chưa gộp PR.
+
+### 2026-12-05 (17:10) — Sửa 3 điểm sau khi thầy thử 0.5.1 (Claude Code, web)
+
+Thầy thử 0.5.1 trên điện thoại: (1) khung video nhỏ bật sẵn, nhỏ và xấu; (2) màn chiếu Ghép AR vẫn nằm sau vật — muốn đứng đúng góc thì video chồng khít lên dụng cụ 3D; (3) góc đặt dụng cụ / thao tác chưa khớp 100% với video.
+
+- (1) `LopVideo.cs`: khung video nhỏ mặc định **tắt**, video lưới vẫn nạp sẵn cho Ghép AR (không bị dừng khi tắt khung nhờ `GiuVideoChay`). Nút **Video** mới ở hàng nút màn Xem 3D. Khung làm lại: rộng gần hết màn, video cao 190 px, nút to 32 px; thay kí tự "❚❚ ▶ ✕" (font không có, hiện ô trống) bằng chữ "Dừng / Phát / Đóng".
+- (2) `KhopMayQuay.cs` (mới) + `MoPhongThiNghiem.cs`: màn chiếu thành "cửa sổ" của máy quay — đặt ngay trước mặt gần của vật trên trục ngắm, vuông góc trục ngắm, rộng = 2·k·tan(FOV/2), 16:9; đặc 100% theo mặc định. Đứng đúng chỗ máy quay thì vật trong video phủ đúng lên mô hình.
+- (3) Bảng Ghép AR có **Chỉnh khớp** cho từng góc: Xa/gần, Cao/thấp, Xoay quanh vật, Góc ống kính; lưu trong máy theo gói; nút "Chép thông số" chép JSON để gửi lại. Khớp 100% cần vị trí thật của 5 máy quay lúc quay (chưa có trong gói; thêm vào gói là đổi định dạng ⏸).
+- Test EditMode thêm `KhopMayQuayManChieu`.
+
+- Bố trí Boyle chưa khớp video (bánh đà và giá 2 cột nước đặt chéo): đo từ khung "Trên" của `video_5goc.mp4` (giây 2) → cụm bơm xoay +28°, giá ống + áp kế xoay −32° quanh trục đứng (nhìn từ trên, dương = ngược kim đồng hồ). `pipeline/4_dung_3d/boyle_blender.py` thêm `--xoay-bom`, `--xoay-gia` (mặc định 28 / −32); ống nối tính theo bố trí mới nên không đứt. Cần dựng lại `scene.glb` bằng Blender và tăng phiên bản gói lên 0.1.1 — gói tải về, không cần cài lại app.
+- Phát hiện: màn chiếu góc "Trên" bị quay 180° (cả bản cũ): mép dưới khung Trên là phía người đứng trước. Đã sửa hướng trong `KhopMayQuay.TuThe`.
+Kiểm tra: chưa biên dịch (phiên web) → chuyển cho phiên trên PC nhà build và chụp giao diện.
+
+### 2026-12-05 (15:50) — Kiểm PR #1 trên PC: biên dịch, test, build 0.5.1 (Claude Code)
+
+Nhánh `claude/video-de-len-3d-cap-nhat-trong-app`, Unity 6000.6.9f1 batchmode trên HOANGLINH-PC.
+
+- Biên dịch: không lỗi. Không phải sửa mã.
+- Test EditMode: 50/50 đạt, gồm `CheDoVideoGhepAR` và `CapNhatTrongApp`.
+- `KiemTra` OK (5 gói), `KiemTraAR` OK (2 lượt nạp / gỡ XR), `ChupGiaoDien` xong 0 (ảnh `work/logs/18-chup-*.png`; lệnh chưa chụp bảng Ghép AR).
+- `SetupAndBuild`: Succeeded, 0 lỗi, ký khoá phát hành → `work/build/ARLab.apk` 48,2 MB. `aapt`: `versionName 0.5.1`, `versionCode 7`, có `android.permission.REQUEST_INSTALL_PACKAGES`.
+- Thiết lập dựng lại `ARLab.unity`, `KhungAR.prefab`, `ProjectSettings.asset` chỉ đổi ID ngẫu nhiên / xuống dòng → đã hoàn tác, không commit.
+- Chưa phát hành, chưa gộp PR.
+
+### 2026-12-05 (11:20) — Video Ghép AR đè lên mô hình 3D; cập nhật app ngay trong app (Claude Code, web)
+
+Góp ý của thầy hướng dẫn (02 và 05/12): ở Ghép AR, mô hình 3D che màn chiếu video, nhìn từ trên xuống rất khó xem video.
+
+- Nguyên nhân: màn chiếu dùng shader `ARLab/CatO5Goc` có ZTest theo chiều sâu; góc "Trên" đặt màn chiếu nằm sát mặt bàn (y = 4 mm) dưới mô hình, các góc khác đặt sau mô hình → mô hình đặc vẽ đè lên.
+- `CatO5Goc.shader`: thêm thuộc tính `_ZTest` (mặc định LessEqual, giữ nguyên cho bước cắt ô ra RenderTexture).
+- `CheDoVideoGhep.cs` (mới) + `MoPhongThiNghiem.cs`: 3 chế độ `tren` (ZTest Always, hàng đợi 3100 — video luôn vẽ đè lên 3D, mặc định), `an3D` (tạm tắt renderer của mô hình khi Ghép AR, chỉ bật lại đúng những cái đã tắt), `sau` (như cũ). Bảng Ghép AR có hàng 3 nút; lựa chọn lưu trong máy.
+- Cài đặt từ xa: `videoGhepAR` trong `tools/app.json` đổi mặc định cho mọi máy, không cần cài lại app (`BanApp.ThongTin`, `AppARLab.KiemBanMoi`). Ghi trong `firebase/README.md`.
+- Cập nhật trong app: `CapNhatApp.cs` (mới) — nút dải "Có bản mới" đổi thành **Cập nhật**: tải APK bằng DownloadManager vào thư mục riêng của app, hiện tiến độ MB/%, xong mở trình cài Android; chưa có quyền "cài ứng dụng không rõ nguồn" thì mở trang bật quyền, quay lại bấm **Cài**. Lỗi bất kì → mở trình duyệt như cũ. `Editor/QuyenCaiApp.cs` (mới) thêm `REQUEST_INSTALL_PACKAGES` vào manifest lúc build.
+- App 0.5.1, mã 7.
+- Test EditMode thêm `CheDoVideoGhepAR`, `CapNhatTrongApp`.
+
+Kiểm tra: phiên chạy trên web, **không có Unity** → chưa biên dịch, chưa chạy test, chưa build APK. Cần thầy build và thử trên PC ở nhà (Tiếp 21). Chưa chạy `sync_vault.py` (vault ở máy nhà).
+
+Ghi chú: Google Play In-App Updates chỉ dùng được khi app phát hành trên CH Play; app đang phát hành qua GitHub Release nên dùng cách tải + mở trình cài. Mã C# vẫn không tải từ xa được: đổi hành vi app vẫn cần APK mới, nhưng giờ cập nhật bằng 1 nút trong app.
 
 ### 2026-12-02 (06:58) — Triển khai 2 thí nghiệm Boyle & Oersted: 3D, phân tích vật lí, AR & ghép video 5 góc (Antigravity)
 

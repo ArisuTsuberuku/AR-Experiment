@@ -40,7 +40,7 @@ public class AppARLab : MonoBehaviour
     GoiThiNghiem dangXem;
     GltfImport moHinh;
     Transform hopMoHinh;
-    Button nutAR, nutThiNghiem3D, nutGhepAR3D;
+    Button nutAR, nutThiNghiem3D, nutGhepAR3D, nutVideo3D;
     VisualElement hangNut3D;
     float chieuCao;
     int luotNap;
@@ -105,6 +105,10 @@ public class AppARLab : MonoBehaviour
         hangNut3D = r.Q("hangNut3D");
         nutThiNghiem3D = r.Q<Button>("nutThiNghiem3D");
         nutGhepAR3D = r.Q<Button>("nutGhepAR3D");
+        nutVideo3D = r.Q<Button>("nutVideo3D");
+        if (nutVideo3D != null) nutVideo3D.clicked += () => lopVideo.BatTat();
+        lopVideo.GiuVideoChay = () => moPhong != null && moPhong.DangGhepAR;
+        lopVideo.DoiHienThi += CapNhatNut3D;
         if (moPhong != null)
         {
             moPhong.Gan(r);
@@ -135,6 +139,7 @@ public class AppARLab : MonoBehaviour
     async void KiemBanMoi()
     {
         var t = await BanApp.Doc();
+        if (t != null) CheDoVideoGhep.GhiMacDinhMayChu(t.videoGhepAR);   // cài đặt từ xa, áp dụng lần mở Ghép AR kế tiếp
         var bao = BanApp.CanBao(t, BanApp.MaDangChay());
         if (bao == null) return;
         var r = giaoDien.rootVisualElement;
@@ -142,7 +147,31 @@ public class AppARLab : MonoBehaviour
         r.Q<Label>("chuBanMoi").text = bao.Value.chu;
         dai.EnableInClassList("dai-ban-moi--manh", bao.Value.manh);
         dai.RemoveFromClassList("an");
-        r.Q<Button>("nutTaiBanMoi").clicked += () => Application.OpenURL(t.url);   // trình duyệt tải APK, Android tự hỏi quyền cài
+        var nutTai = r.Q<Button>("nutTaiBanMoi");
+        nutTai.text = "Cập nhật";
+        bool dangTai = false;
+        nutTai.clicked += async () =>
+        {
+            if (dangTai) return;
+            if (CapNhatApp.CanBatQuyen) { if (CapNhatApp.CaiLai()) return; }   // vừa bật quyền cài → mở trình cài, không tải lại
+            dangTai = true;
+            nutTai.SetEnabled(false);
+            string chuCu = r.Q<Label>("chuBanMoi").text;
+            // Tải ngay trong app rồi mở trình cài của Android; lỗi thì mở trình duyệt như trước.
+            bool ok = await CapNhatApp.TaiVaCai(t.url, t.phienBan, chu => r.Q<Label>("chuBanMoi").text = chu);
+            if (!ok)
+            {
+                r.Q<Label>("chuBanMoi").text = chuCu;
+                Application.OpenURL(t.url);
+            }
+            else if (CapNhatApp.CanBatQuyen)
+            {
+                r.Q<Label>("chuBanMoi").text = "Bật \"Cho phép từ nguồn này\" cho AR Lab, quay lại rồi bấm \"Cài\".";
+                nutTai.text = "Cài";
+            }
+            nutTai.SetEnabled(true);
+            dangTai = false;
+        };
         r.Q<Button>("nutDeSauBanMoi").clicked += () => dai.AddToClassList("an");
         Debug.Log($"ARLAB app: co ban {t.phienBan} (ma {t.maPhienBan}), dang chay ma {BanApp.MaDangChay()}");
     }
@@ -423,7 +452,13 @@ public class AppARLab : MonoBehaviour
     void CapNhatNut3D()
     {
         bool co = moPhong != null && moPhong.CoMoPhong && dangXem != null && !manAR.DangMo;
-        hangNut3D?.EnableInClassList("an", !co);
+        bool coVideo = lopVideo != null && lopVideo.CoVideo && dangXem != null && !manAR.DangMo;
+        // Khung video góc đang mở thì ẩn hàng nút (khung đè lên hàng nút; tắt bằng nút Đóng trong khung).
+        hangNut3D?.EnableInClassList("an", (!co && !coVideo) || (coVideo && lopVideo.DangHien));
+        nutThiNghiem3D?.EnableInClassList("an", !co);
+        nutGhepAR3D?.EnableInClassList("an", !co);
+        nutVideo3D?.EnableInClassList("an", !coVideo);
+        nutVideo3D?.EnableInClassList("nut-cong-cu--bat", coVideo && lopVideo.DangHien);
         nutThiNghiem3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangHienBang);
         nutGhepAR3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangGhepAR);
     }

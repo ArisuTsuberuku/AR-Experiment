@@ -34,6 +34,7 @@
         </ui:VisualElement>
         <ui:Label name="dangNap" text="Đang nạp mô hình…" class="dang-nap" picking-mode="Ignore" />
         <ui:VisualElement name="hangNut3D" class="hang-nut-3d an" picking-mode="Ignore">
+          <ui:Button name="nutVideo3D" text="Video" class="nut-phu nut-nho-3d" />
           <ui:Button name="nutThiNghiem3D" text="Thí nghiệm" class="nut-phu nut-nho-3d" />
           <ui:Button name="nutGhepAR3D" text="Ghép AR" class="nut-phu nut-nho-3d" />
         </ui:VisualElement>
@@ -113,7 +114,7 @@
       </ui:VisualElement>
       <ui:Label name="chuVideo" class="chu-video" picking-mode="Ignore" />
       <ui:VisualElement name="thanhLuoiVideo" class="hang-nut-video an">
-        <ui:Button name="nutPhatLuoi" text="❚❚" class="nut-goc-video" />
+        <ui:Button name="nutPhatLuoi" text="Dừng" class="nut-goc-video nut-phat-luoi" />
         <ui:Label name="chuThoiGianLuoi" text="00:00 / 00:00" class="chu-video" />
       </ui:VisualElement>
       <ui:VisualElement name="hangNutVideo" class="hang-nut-video" />
