@@ -34,8 +34,25 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 18. **Thầy:** cài thử `work/build/ARLab.apk` v0.5.0 (mã 6, 48,22 MB, ký cùng khoá phát hành) để thử 2 thí nghiệm Boyle & Oersted (Theo video / Tương tác AR / Ghép AR).
 19. **Thầy:** đo kích thước thật 2 bộ thí nghiệm và xác nhận bán kính $R$, số vòng $N$ cuộn dây la bàn tang Oersted để chốt giá trị $B_0$ tuyệt đối.
 20. **Thầy quyết định ⏸:** duyệt thêm `"publish": true` cho `experiments/boyle` và `experiments/ostet` để đưa lên Firebase Hosting, và quyết định phát hành app v0.5.0 (`tools/phat_hanh_app.ps1`).
+21. **Thầy:** pull nhánh `claude/video-de-len-3d-cap-nhat-trong-app` (hoặc `main` sau khi gộp PR), build v0.5.1 (mã 7) trên PC ở nhà, mở Boyle / Oersted → Ghép AR, nhìn từ trên xuống: video phải nằm trên mô hình 3D. Thử 3 nút "Video đè lên 3D / Ẩn mô hình 3D / 3D che video". Chạy EditMode test (thêm 2 test mới). Phát hành bằng `tools/phat_hanh_app.ps1` rồi thử nút **Cập nhật** từ bản 0.5.0 / 0.4.1 cũ: tải trong app → Android hỏi cài → cài đè.
 
 ## Nhật ký
+
+### 2026-12-05 (11:20) — Video Ghép AR đè lên mô hình 3D; cập nhật app ngay trong app (Claude Code, web)
+
+Góp ý của thầy hướng dẫn (02 và 05/12): ở Ghép AR, mô hình 3D che màn chiếu video, nhìn từ trên xuống rất khó xem video.
+
+- Nguyên nhân: màn chiếu dùng shader `ARLab/CatO5Goc` có ZTest theo chiều sâu; góc "Trên" đặt màn chiếu nằm sát mặt bàn (y = 4 mm) dưới mô hình, các góc khác đặt sau mô hình → mô hình đặc vẽ đè lên.
+- `CatO5Goc.shader`: thêm thuộc tính `_ZTest` (mặc định LessEqual, giữ nguyên cho bước cắt ô ra RenderTexture).
+- `CheDoVideoGhep.cs` (mới) + `MoPhongThiNghiem.cs`: 3 chế độ `tren` (ZTest Always, hàng đợi 3100 — video luôn vẽ đè lên 3D, mặc định), `an3D` (tạm tắt renderer của mô hình khi Ghép AR, chỉ bật lại đúng những cái đã tắt), `sau` (như cũ). Bảng Ghép AR có hàng 3 nút; lựa chọn lưu trong máy.
+- Cài đặt từ xa: `videoGhepAR` trong `tools/app.json` đổi mặc định cho mọi máy, không cần cài lại app (`BanApp.ThongTin`, `AppARLab.KiemBanMoi`). Ghi trong `firebase/README.md`.
+- Cập nhật trong app: `CapNhatApp.cs` (mới) — nút dải "Có bản mới" đổi thành **Cập nhật**: tải APK bằng DownloadManager vào thư mục riêng của app, hiện tiến độ MB/%, xong mở trình cài Android; chưa có quyền "cài ứng dụng không rõ nguồn" thì mở trang bật quyền, quay lại bấm **Cài**. Lỗi bất kì → mở trình duyệt như cũ. `Editor/QuyenCaiApp.cs` (mới) thêm `REQUEST_INSTALL_PACKAGES` vào manifest lúc build.
+- App 0.5.1, mã 7.
+- Test EditMode thêm `CheDoVideoGhepAR`, `CapNhatTrongApp`.
+
+Kiểm tra: phiên chạy trên web, **không có Unity** → chưa biên dịch, chưa chạy test, chưa build APK. Cần thầy build và thử trên PC ở nhà (Tiếp 21). Chưa chạy `sync_vault.py` (vault ở máy nhà).
+
+Ghi chú: Google Play In-App Updates chỉ dùng được khi app phát hành trên CH Play; app đang phát hành qua GitHub Release nên dùng cách tải + mở trình cài. Mã C# vẫn không tải từ xa được: đổi hành vi app vẫn cần APK mới, nhưng giờ cập nhật bằng 1 nút trong app.
 
 ### 2026-12-02 (06:58) — Triển khai 2 thí nghiệm Boyle & Oersted: 3D, phân tích vật lí, AR & ghép video 5 góc (Antigravity)
 

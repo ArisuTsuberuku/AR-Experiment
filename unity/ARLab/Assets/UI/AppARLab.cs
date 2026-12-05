@@ -135,6 +135,7 @@ public class AppARLab : MonoBehaviour
     async void KiemBanMoi()
     {
         var t = await BanApp.Doc();
+        if (t != null) CheDoVideoGhep.GhiMacDinhMayChu(t.videoGhepAR);   // cài đặt từ xa, áp dụng lần mở Ghép AR kế tiếp
         var bao = BanApp.CanBao(t, BanApp.MaDangChay());
         if (bao == null) return;
         var r = giaoDien.rootVisualElement;
@@ -142,7 +143,31 @@ public class AppARLab : MonoBehaviour
         r.Q<Label>("chuBanMoi").text = bao.Value.chu;
         dai.EnableInClassList("dai-ban-moi--manh", bao.Value.manh);
         dai.RemoveFromClassList("an");
-        r.Q<Button>("nutTaiBanMoi").clicked += () => Application.OpenURL(t.url);   // trình duyệt tải APK, Android tự hỏi quyền cài
+        var nutTai = r.Q<Button>("nutTaiBanMoi");
+        nutTai.text = "Cập nhật";
+        bool dangTai = false;
+        nutTai.clicked += async () =>
+        {
+            if (dangTai) return;
+            if (CapNhatApp.CanBatQuyen) { if (CapNhatApp.CaiLai()) return; }   // vừa bật quyền cài → mở trình cài, không tải lại
+            dangTai = true;
+            nutTai.SetEnabled(false);
+            string chuCu = r.Q<Label>("chuBanMoi").text;
+            // Tải ngay trong app rồi mở trình cài của Android; lỗi thì mở trình duyệt như trước.
+            bool ok = await CapNhatApp.TaiVaCai(t.url, t.phienBan, chu => r.Q<Label>("chuBanMoi").text = chu);
+            if (!ok)
+            {
+                r.Q<Label>("chuBanMoi").text = chuCu;
+                Application.OpenURL(t.url);
+            }
+            else if (CapNhatApp.CanBatQuyen)
+            {
+                r.Q<Label>("chuBanMoi").text = "Bật \"Cho phép từ nguồn này\" cho AR Lab, quay lại rồi bấm \"Cài\".";
+                nutTai.text = "Cài";
+            }
+            nutTai.SetEnabled(true);
+            dangTai = false;
+        };
         r.Q<Button>("nutDeSauBanMoi").clicked += () => dai.AddToClassList("an");
         Debug.Log($"ARLAB app: co ban {t.phienBan} (ma {t.maPhienBan}), dang chay ma {BanApp.MaDangChay()}");
     }

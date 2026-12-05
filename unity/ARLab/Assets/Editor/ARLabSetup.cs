@@ -79,8 +79,8 @@ public static class ARLabSetup
         var android = NamedBuildTarget.Android;
         PlayerSettings.companyName = "AR Experiment";
         PlayerSettings.productName = "AR Lab";
-        PlayerSettings.bundleVersion = "0.5.0";
-        PlayerSettings.Android.bundleVersionCode = 6;
+        PlayerSettings.bundleVersion = "0.5.1";
+        PlayerSettings.Android.bundleVersionCode = 7;
         PlayerSettings.SetApplicationIdentifier(android, AppId);
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

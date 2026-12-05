@@ -28,6 +28,8 @@ Dự án: `unity/ARLab`. Chỉ mở từ `D:\Dev\AR-Experiment\unity\ARLab` (đ�
 | `Assets/Scripts/LinkYouTube.cs`, `KhoVideo5Goc.cs` | Tách mã YouTube từ link; lưu 5 mã theo thí nghiệm (PlayerPrefs), chuỗi cấu hình `ARLAB-V5`, chọn góc thay thế |
 | `Assets/Scripts/NhatKy.cs` | Log ra `persistentDataPath/logs/arlab.log` (xoay vòng 1 MB); "Gửi nhật ký": tệp `.txt` vào Tải xuống/AR Lab rồi mở bảng chia sẻ Android |
 | `Assets/Scripts/BanApp.cs` | Kênh cập nhật app: đọc `app.json` trên máy chủ, báo "Có bản …" |
+| `Assets/Scripts/CapNhatApp.cs` | Nút "Cập nhật": tải APK ngay trong app (DownloadManager) rồi mở trình cài Android; lỗi thì mở trình duyệt. Quyền `REQUEST_INSTALL_PACKAGES` do `Assets/Editor/QuyenCaiApp.cs` thêm khi build |
+| `Assets/Scripts/CheDoVideoGhep.cs` | Ghép AR: video đè lên 3D / ẩn mô hình 3D / 3D che video; mặc định đổi từ xa bằng `videoGhepAR` trong `tools/app.json` |
 | `Assets/Scripts/LopVideo.cs` | Lớp video 5 góc: WebView chạy `phat5goc.html`, gọi `chonGoc` khi góc nhìn đổi |
 | `Assets/UI/ManHinhVideo5Goc.cs` | Màn nhập 5 link YouTube |
 | `Assets/Editor/ARLabSetup.cs` | Thiết lập Player, gán ARCore, gắn nền camera AR vào URP, chép gói thí nghiệm, giữ biến thể shader glTFast, dựng cảnh, build APK, tự kiểm tra. Có menu **AR Lab** khi mở Editor |

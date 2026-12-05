@@ -63,6 +63,11 @@ public class MoPhongThiNghiem : MonoBehaviour
     readonly Dictionary<string, Renderer> truCamera = new Dictionary<string, Renderer>();
     Material matTruThuong, matTruChon;
     float banKinhGhep = 0.34f, caoTamMoHinh = 0.14f;
+    string cheDoVideoGhep = CheDoVideoGhep.Tren;
+    readonly List<Renderer> moHinhDaAn = new List<Renderer>();
+
+    /// <summary>Cách vẽ màn chiếu so với mô hình 3D: tren | an3D | sau (xem <see cref="CheDoVideoGhep"/>).</summary>
+    public string CheDoVideo => cheDoVideoGhep;
 
     public void Gan(VisualElement gocUI)
     {
@@ -115,6 +120,7 @@ public class MoPhongThiNghiem : MonoBehaviour
 
     public void Don()
     {
+        HienLaiMoHinh();
         luotTai++;
         loai = null;
         goi = null;
@@ -146,6 +152,7 @@ public class MoPhongThiNghiem : MonoBehaviour
         if (!CoMoPhong || nhomGhepAR == null) return;
         ghepAR = bat ?? !ghepAR;
         nhomGhepAR.gameObject.SetActive(ghepAR);
+        ApDungCheDoVideo();
         if (ghepAR && videoLuoi != null && !videoLuoi.DangPhat) videoLuoi.Phat();
         VeBangDieuKhien();
         TrangThaiThayDoi?.Invoke();
@@ -342,7 +349,46 @@ public class MoPhongThiNghiem : MonoBehaviour
         qmr.sharedMaterial = matManChieu;
         qmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+        cheDoVideoGhep = CheDoVideoGhep.HienTai;
         nhomGhepAR.gameObject.SetActive(ghepAR);
+        ApDungCheDoVideo();
+    }
+
+    /// <summary>Đổi cách vẽ màn chiếu (nút trong bảng Ghép AR); lưu lại cho lần mở sau.</summary>
+    public void DatCheDoVideo(string cheDo)
+    {
+        if (!CheDoVideoGhep.HopLe(cheDo)) return;
+        cheDoVideoGhep = cheDo;
+        CheDoVideoGhep.LuuLuaChon(cheDo);
+        ApDungCheDoVideo();
+        VeBangDieuKhien();
+        TrangThaiThayDoi?.Invoke();
+    }
+
+    void ApDungCheDoVideo()
+    {
+        CheDoVideoGhep.ApDung(matManChieu, cheDoVideoGhep);
+        if (ghepAR && cheDoVideoGhep == CheDoVideoGhep.An3D) AnMoHinh();
+        else HienLaiMoHinh();
+    }
+
+    // Ẩn mọi renderer của mô hình (trừ nhóm Ghép AR); chỉ bật lại đúng những cái đã ẩn.
+    void AnMoHinh()
+    {
+        if (hopMoHinh == null || moHinhDaAn.Count > 0) return;
+        foreach (var r in hopMoHinh.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled || (nhomGhepAR != null && r.transform.IsChildOf(nhomGhepAR))) continue;
+            r.enabled = false;
+            moHinhDaAn.Add(r);
+        }
+    }
+
+    void HienLaiMoHinh()
+    {
+        foreach (var r in moHinhDaAn)
+            if (r != null) r.enabled = true;
+        moHinhDaAn.Clear();
     }
 
     // ------------------------------------------------------------------ Cập nhật vật lí mỗi khung hình
@@ -486,6 +532,7 @@ public class MoPhongThiNghiem : MonoBehaviour
             }
             if (matManChieu != null)
             {
+                CheDoVideoGhep.ApDung(matManChieu, cheDoVideoGhep);
                 matManChieu.SetVector("_TileRect", OVideo5Goc.RectUV(goc));
                 matManChieu.SetFloat("_Alpha", doMoVideo);
             }
@@ -544,6 +591,23 @@ public class MoPhongThiNghiem : MonoBehaviour
             thanhMoVideo = new Slider(0.1f, 1f) { value = doMoVideo };
             thanhMoVideo.RegisterValueChangedCallback(e => doMoVideo = e.newValue);
             nh.Add(thanhMoVideo);
+
+            // Video so với mô hình 3D: đè lên (mặc định) / ẩn mô hình / bị mô hình che
+            nh.Add(TaoNhan("Màn chiếu và mô hình 3D", "tn-nhan-nho"));
+            var hangVideo = new VisualElement();
+            hangVideo.AddToClassList("tn-hang");
+            foreach (var m in CheDoVideoGhep.TatCa)
+            {
+                string cd = m;
+                var nut = new Button(() => DatCheDoVideo(cd)) { text = CheDoVideoGhep.Nhan(cd) };
+                nut.name = "nutVideoGhep_" + cd;
+                nut.AddToClassList("nut-phu");
+                nut.style.flexGrow = 1;
+                if (cd != CheDoVideoGhep.Sau) nut.style.marginRight = 6;
+                if (cd == cheDoVideoGhep) nut.AddToClassList("nut-cong-cu--bat");
+                hangVideo.Add(nut);
+            }
+            nh.Add(hangVideo);
             noiDung.Add(nh);
         }
 

@@ -6,11 +6,18 @@ using UnityEngine;
 /// Kênh cập nhật app: đọc &lt;máy chủ&gt;/app.json (phiếu vận hành không phụ thuộc PC, phần B):
 /// { "phienBan": "0.4.1", "maPhienBan": 5, "toiThieu": 3, "url": "…", "ghiChu": "…" }.
 /// Mã app đang chạy lớn hơn hoặc bằng maPhienBan thì không báo; nhỏ hơn toiThieu thì nhắc mạnh hơn (vẫn cho dùng).
+/// Thêm (0.5.1): "videoGhepAR" — cài đặt từ xa, xem <see cref="CheDoVideoGhep"/>.
 /// </summary>
 public static class BanApp
 {
     [Serializable]
-    public class ThongTin { public string phienBan, url, ghiChu; public int maPhienBan, toiThieu; }
+    public class ThongTin
+    {
+        public string phienBan, url, ghiChu;
+        public int maPhienBan, toiThieu;
+        /// <summary>Cài đặt từ xa (không cần cài lại app): cách vẽ màn chiếu Ghép AR — tren | an3D | sau. Bỏ trống = tren.</summary>
+        public string videoGhepAR;
+    }
 
     /// <summary>Câu báo và mức nhắc; null nếu không cần báo.</summary>
     public static (string chu, bool manh)? CanBao(ThongTin t, int maDangChay)

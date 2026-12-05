@@ -50,4 +50,40 @@ public class VanHanhTests
             Directory.Delete(thu, true);
         }
     }
+
+    [Test]
+    public void CheDoVideoGhepAR()
+    {
+        Assert.AreEqual("tren", CheDoVideoGhep.Chon("", ""), "mặc định: video đè lên 3D");
+        Assert.AreEqual("an3D", CheDoVideoGhep.Chon("", "an3D"), "máy chủ đổi mặc định");
+        Assert.AreEqual("sau", CheDoVideoGhep.Chon("sau", "an3D"), "lựa chọn người dùng thắng máy chủ");
+        Assert.AreEqual("tren", CheDoVideoGhep.Chon("lung tung", "sai"), "giá trị sai bỏ qua");
+
+        var sh = Shader.Find("ARLab/CatO5Goc");
+        Assert.IsNotNull(sh, "thiếu shader ARLab/CatO5Goc");
+        var m = new Material(sh);
+        try
+        {
+            CheDoVideoGhep.ApDung(m, "tren");
+            Assert.AreEqual((float)UnityEngine.Rendering.CompareFunction.Always, m.GetFloat("_ZTest"));
+            Assert.AreEqual(CheDoVideoGhep.HangDoiTren, m.renderQueue);
+            CheDoVideoGhep.ApDung(m, "sau");
+            Assert.AreEqual((float)UnityEngine.Rendering.CompareFunction.LessEqual, m.GetFloat("_ZTest"));
+            Assert.AreEqual(CheDoVideoGhep.HangDoiThuong, m.renderQueue);
+        }
+        finally { Object.DestroyImmediate(m); }
+
+        var t = JsonUtility.FromJson<BanApp.ThongTin>("{\"maPhienBan\":7,\"videoGhepAR\":\"an3D\"}");
+        Assert.AreEqual("an3D", t.videoGhepAR, "app.json đọc được cài đặt từ xa");
+    }
+
+    [Test]
+    public void CapNhatTrongApp()
+    {
+        Assert.AreEqual("ARLab-0.5.1.apk", CapNhatApp.TenTep("0.5.1"));
+        Assert.AreEqual("ARLab-0.5_1.apk", CapNhatApp.TenTep("0.5/1"), "không để ký tự đường dẫn lọt vào tên tệp");
+        Assert.AreEqual("ARLab-moi.apk", CapNhatApp.TenTep(null));
+        Assert.AreEqual("Đang tải 1,0 / 4,0 MB (25%)", CapNhatApp.ChuTienDo(1048576, 4 * 1048576));
+        StringAssert.StartsWith("Đang tải 2,0 MB", CapNhatApp.ChuTienDo(2 * 1048576, -1));
+    }
 }
