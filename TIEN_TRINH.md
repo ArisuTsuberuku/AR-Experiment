@@ -49,6 +49,8 @@ Thầy thử 0.5.1 trên điện thoại: (1) khung video nhỏ bật sẵn, nh�
 - (3) Bảng Ghép AR có **Chỉnh khớp** cho từng góc: Xa/gần, Cao/thấp, Xoay quanh vật, Góc ống kính; lưu trong máy theo gói; nút "Chép thông số" chép JSON để gửi lại. Khớp 100% cần vị trí thật của 5 máy quay lúc quay (chưa có trong gói; thêm vào gói là đổi định dạng ⏸).
 - Test EditMode thêm `KhopMayQuayManChieu`.
 
+- Bố trí Boyle chưa khớp video (bánh đà và giá 2 cột nước đặt chéo): đo từ khung "Trên" của `video_5goc.mp4` (giây 2) → cụm bơm xoay +28°, giá ống + áp kế xoay −32° quanh trục đứng (nhìn từ trên, dương = ngược kim đồng hồ). `pipeline/4_dung_3d/boyle_blender.py` thêm `--xoay-bom`, `--xoay-gia` (mặc định 28 / −32); ống nối tính theo bố trí mới nên không đứt. Cần dựng lại `scene.glb` bằng Blender và tăng phiên bản gói lên 0.1.1 — gói tải về, không cần cài lại app.
+- Phát hiện: màn chiếu góc "Trên" bị quay 180° (cả bản cũ): mép dưới khung Trên là phía người đứng trước. Đã sửa hướng trong `KhopMayQuay.TuThe`.
 Kiểm tra: chưa biên dịch (phiên web) → chuyển cho phiên trên PC nhà build và chụp giao diện.
 
 ### 2026-12-05 (15:50) — Kiểm PR #1 trên PC: biên dịch, test, build 0.5.1 (Claude Code)

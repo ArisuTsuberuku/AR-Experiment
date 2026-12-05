@@ -108,8 +108,11 @@ public class VanHanhTests
         Assert.AreEqual(0.4f - 0.12f - 0.005f, kc, 1e-4f);
 
         // Góc Trên: nhìn thẳng xuống, màn chiếu ngay trên đỉnh vật
-        var (camT, huongT, _) = KhopMayQuay.TuThe("tren", null, 0.4f, 0.1f);
+        var (camT, huongT, lenT) = KhopMayQuay.TuThe("tren", null, 0.4f, 0.1f);
         Assert.AreEqual(-1f, huongT.y, 1e-4f);
+        Assert.AreEqual(-1f, lenT.z, 1e-4f, "mép trên khung Trên hướng ra sau (−Z), mép dưới về phía máy Trước");
+        var (_, xoayT, _) = KhopMayQuay.ManChieu(camT, huongT, lenT, 0.1f, 64f);
+        Assert.Less((xoayT * Vector3.right).x, -0.999f, "chiều phải của khung Trên = −X Unity (phía giá ống, như khung Trước)");
         Assert.AreEqual(camT.y - 0.25f - 0.005f, KhopMayQuay.KhoangCachToiVat("tren", camT, 0.1f, 0.12f, 0.25f), 1e-4f);
 
         // Chỉnh khớp: xoay 90° quanh vật đưa máy Trước sang phía +X

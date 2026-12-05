@@ -127,6 +127,9 @@ ap.add_argument("--thumb", default="experiments/boyle/media/thumb.png")
 ap.add_argument("--preview", default="")
 ap.add_argument("--tex", default="work/boyle/tex")
 ap.add_argument("--tex-size", type=int, default=512)
+# Bố trí trên bàn đo từ khung "Trên" của video 5 góc (05/12/2026): cả 2 cụm đặt chéo, không song song mép bàn.
+ap.add_argument("--xoay-bom", type=float, default=28.0, help="góc xoay cụm bơm quanh trục đứng (độ, dương = ngược chiều kim đồng hồ nhìn từ trên)")
+ap.add_argument("--xoay-gia", type=float, default=-32.0, help="góc xoay giá 2 ống + áp kế quanh trục đứng (độ)")
 args = ap.parse_args(argv)
 S = args.scale
 
@@ -414,16 +417,43 @@ kim_mesh.location = (0, 0, 0)
 assign(kim_mesh, M_KIM)
 
 # Ống nối: (1) Bơm -> đỉnh ống trái; (2) Đỉnh ống phải -> đáy áp kế; (3) thông đáy 2 ống
-tube("OngBom_Kem", catmull([(BX, 0.032 * S, 0.212 * S), (BX + 0.02 * S, 0.075 * S, 0.255 * S),
-                            (-0.02 * S, 0.07 * S, 0.215 * S), (0.015 * S, 0.03 * S, 0.195 * S)]),
-     0.0055 * S, M_KEM)
-tube("OngBom_Xanh", catmull([(0.015 * S, 0.03 * S, 0.195 * S), (0.035 * S, 0.015 * S, 0.245 * S),
-                             (XL - 0.020 * S, 0.0, 0.268 * S)]),
-     0.0040 * S, M_XANH)
-tube("OngApKe_Xanh", catmull([(XR + 0.020 * S, 0.0, 0.268 * S), (XR + 0.045 * S, 0.015 * S, 0.220 * S),
-                              (XR + 0.035 * S, 0.022 * S, 0.115 * S), (GX - 0.015 * S, 0.015 * S, 0.045 * S), (GX, 0.0, 0.038 * S)]),
-     0.0038 * S, M_XANH)
-tube("OngThongDay", [(XL, 0.0, 0.026 * S), (XR, 0.0, 0.026 * S)], 0.0045 * S, M_XANH)
+# Điểm của ống tính sẵn theo bố trí chéo (2 cụm sẽ xoay ở mục 4), nên ống không bị đứt khi xoay cụm.
+XOAY_BOM = math.radians(args.xoay_bom)
+XOAY_GIA = math.radians(args.xoay_gia)
+
+
+def xoay_quanh(p, tam, goc):
+    dx, dy = p[0] - tam[0], p[1] - tam[1]
+    c, s_ = math.cos(goc), math.sin(goc)
+    return (tam[0] + dx * c - dy * s_, tam[1] + dx * s_ + dy * c, p[2])
+
+
+def P_bom(p):
+    return xoay_quanh(p, (BX, BY), XOAY_BOM)
+
+
+def P_gia(p):
+    return xoay_quanh(p, (CX, 0.0), XOAY_GIA)
+
+
+def P_giua(p):
+    a, b = P_bom(p), P_gia(p)
+    return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, p[2])
+
+
+ong_noi = [
+    tube("OngBom_Kem", catmull([P_bom((BX, 0.032 * S, 0.212 * S)), P_bom((BX + 0.02 * S, 0.075 * S, 0.255 * S)),
+                                P_giua((-0.02 * S, 0.07 * S, 0.215 * S)), P_gia((0.015 * S, 0.03 * S, 0.195 * S))]),
+         0.0055 * S, M_KEM),
+    tube("OngBom_Xanh", catmull([P_gia(p) for p in [(0.015 * S, 0.03 * S, 0.195 * S), (0.035 * S, 0.015 * S, 0.245 * S),
+                                                    (XL - 0.020 * S, 0.0, 0.268 * S)]]),
+         0.0040 * S, M_XANH),
+    tube("OngApKe_Xanh", catmull([P_gia(p) for p in [(XR + 0.020 * S, 0.0, 0.268 * S), (XR + 0.045 * S, 0.015 * S, 0.220 * S),
+                                                     (XR + 0.035 * S, 0.022 * S, 0.115 * S), (GX - 0.015 * S, 0.015 * S, 0.045 * S),
+                                                     (GX, 0.0, 0.038 * S)]]),
+         0.0038 * S, M_XANH),
+    tube("OngThongDay", [P_gia((XL, 0.0, 0.026 * S)), P_gia((XR, 0.0, 0.026 * S))], 0.0045 * S, M_XANH),
+]
 
 # ==================================================================== 3. MỰC NƯỚC & CỘT KHÍ (cao chuẩn 1.0 m để Unity scale.y trực tiếp!)
 # Khi scale = 1.0 trong Blender thì cột cao 1.0 m từ z=0..1; đặt mặc định z_scale = 0.090 m (tương ứng trạng thái ban đầu)
@@ -499,8 +529,16 @@ n_kim.rotation_euler = (0.0, -math.radians(157.5), 0.0)
 for o in (piv_nuoc_trai, piv_nuoc_phai, piv_cot_khi):
     attach(o, n_boyle)
 for o in list(scene.objects):
-    if o.type == "MESH" and o.parent is None:
+    if o.type == "MESH" and o.parent is None and o not in ong_noi:
         attach(o, n_boyle)
+
+# Xoay 2 cụm theo bố trí thật (con cháu đi theo; trục cục bộ của BanhDa, Kim, MucNuoc… giữ nguyên cho Unity)
+n_bom.rotation_euler = (0.0, 0.0, XOAY_BOM)
+n_boyle.rotation_euler = (0.0, 0.0, XOAY_GIA)
+bpy.context.view_layer.update()
+for o in ong_noi:   # ống đã tính ở toạ độ sau khi xoay
+    attach(o, n_boyle)
+bpy.context.view_layer.update()
 
 # ==================================================================== 5. XUẤT GLB & RENDER SOÁT HÌNH
 for o in scene.objects:
