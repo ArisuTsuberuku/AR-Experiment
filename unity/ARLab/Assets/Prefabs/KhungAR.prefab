@@ -335,12 +335,12 @@ MonoBehaviour:
       m_Name: Vi tri
       m_Type: 0
       m_ExpectedControlType: Vector3
-      m_Id: 7de4ec19-8ddb-4553-a3e2-44805c9c873d
+      m_Id: 317d3529-caf3-465c-96c9-c8ae8427f1e9
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: 23600fc9-8b25-433c-b87c-e9d6897f4db1
+        m_Id: 6279b46d-2838-416b-8672-b8cfe716f1df
         m_Path: <XRHMD>/centerEyePosition
         m_Interactions: 
         m_Processors: 
@@ -348,7 +348,7 @@ MonoBehaviour:
         m_Action: Vi tri
         m_Flags: 0
       - m_Name: 
-        m_Id: ec311050-1551-489b-a0b3-7b8a468b636a
+        m_Id: a78ac6fa-d211-46bb-b569-0d61dcdf7fee
         m_Path: <HandheldARInputDevice>/devicePosition
         m_Interactions: 
         m_Processors: 
@@ -364,12 +364,12 @@ MonoBehaviour:
       m_Name: Huong
       m_Type: 0
       m_ExpectedControlType: Quaternion
-      m_Id: 86b2f1f3-d1d6-4bdb-8e3c-3c9bd2efbf87
+      m_Id: 3fa9d077-ed3c-4d01-8d08-2bde54f05580
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings:
       - m_Name: 
-        m_Id: bdcda6b1-2d71-46c4-b6d2-4fe37afebd90
+        m_Id: f4d6f47f-69cc-4718-9d1a-1799da0f7306
         m_Path: <XRHMD>/centerEyeRotation
         m_Interactions: 
         m_Processors: 
@@ -377,7 +377,7 @@ MonoBehaviour:
         m_Action: Huong
         m_Flags: 0
       - m_Name: 
-        m_Id: 36f174b7-0cd6-4450-a0c0-c11d1bd9e231
+        m_Id: 9560c62b-26da-4ce8-9ef8-318b1af50404
         m_Path: <HandheldARInputDevice>/deviceRotation
         m_Interactions: 
         m_Processors: 
@@ -393,7 +393,7 @@ MonoBehaviour:
       m_Name: Tracking State
       m_Type: 0
       m_ExpectedControlType: Integer
-      m_Id: 6eb4ef82-3b8e-4ec9-b8e6-87a97be6dafe
+      m_Id: 7e24465d-fc98-4937-af46-ee7771585c21
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings: []
@@ -404,7 +404,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: 28cbd557-c3e1-49f4-b475-c2a2896b948d
+    m_Id: ba9613eb-b1ae-4d74-89eb-28f843c6811d
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
@@ -414,7 +414,7 @@ MonoBehaviour:
     m_Name: 
     m_Type: 0
     m_ExpectedControlType: 
-    m_Id: c7c0a925-637d-447e-919b-f4c79d18ff2a
+    m_Id: 20ee7461-8e9c-43d4-a60b-091bb23cf8ea
     m_Processors: 
     m_Interactions: 
     m_SingletonActionBindings: []
