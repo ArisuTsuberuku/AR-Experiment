@@ -63,13 +63,13 @@ public class MoPhongThiNghiem : MonoBehaviour
     readonly Dictionary<string, Renderer> truCamera = new Dictionary<string, Renderer>();
     Material matTruThuong, matTruChon;
     float banKinhGhep = 0.34f, caoTamMoHinh = 0.14f;
-    float banKinhVat = 0.12f, dinhVat = 0.25f;
+    float banKinhVat = 0.12f, dinhVat = 0.25f, dayVat;
     string cheDoVideoGhep = CheDoVideoGhep.Tren;
     string gocDangChinh;                       // góc máy quay đang chỉnh khớp trong bảng (null = theo góc đang nhìn)
     readonly Dictionary<string, ThongSoMayQuay> khop = new Dictionary<string, ThongSoMayQuay>();
     readonly List<Renderer> moHinhDaAn = new List<Renderer>();
 
-    /// <summary>Cách vẽ màn chiếu so với mô hình 3D: tren | an3D | sau (xem <see cref="CheDoVideoGhep"/>).</summary>
+    /// <summary>Vị trí màn chiếu so với mô hình 3D: tren (trước) | sau | an3D (xem <see cref="CheDoVideoGhep"/>).</summary>
     public string CheDoVideo => cheDoVideoGhep;
 
     public void Gan(VisualElement gocUI)
@@ -99,6 +99,7 @@ public class MoPhongThiNghiem : MonoBehaviour
         banKinhGhep = Mathf.Max(Mathf.Clamp(Mathf.Max(b.size.x, b.size.z) * 1.15f, 0.28f, 0.55f), banKinhVat * 1.8f);
         caoTamMoHinh = Mathf.Clamp(b.center.y - hop.position.y, 0.08f, 0.25f);
         dinhVat = b.max.y - hop.position.y;
+        dayVat = b.min.y - hop.position.y;
         khop.Clear();
         foreach (var k in new[] { "truoc", "trai", "phai", "sau", "tren" })
             khop[k] = KhopMayQuay.Lay(g.id, k);
@@ -364,15 +365,23 @@ public class MoPhongThiNghiem : MonoBehaviour
         ApDungCheDoVideo();
     }
 
-    /// <summary>Đổi cách vẽ màn chiếu (nút trong bảng Ghép AR); lưu lại cho lần mở sau.</summary>
+    /// <summary>Đổi vị trí màn chiếu (nút trong bảng Ghép AR); lưu lại cho lần mở sau.</summary>
     public void DatCheDoVideo(string cheDo)
     {
         if (!CheDoVideoGhep.HopLe(cheDo)) return;
         cheDoVideoGhep = cheDo;
         CheDoVideoGhep.LuuLuaChon(cheDo);
         ApDungCheDoVideo();
+        CapNhatGhepAR();   // dời màn chiếu ngay, không chờ khung hình sau
         VeBangDieuKhien();
         TrangThaiThayDoi?.Invoke();
+    }
+
+    /// <summary>Nút nhanh trên thanh công cụ: video trước 3D ⇄ video sau 3D.</summary>
+    public void DoiTruocSau()
+    {
+        if (!ghepAR) return;
+        DatCheDoVideo(CheDoVideoGhep.DoiTruocSau(cheDoVideoGhep));
     }
 
     void ApDungCheDoVideo()
@@ -529,10 +538,13 @@ public class MoPhongThiNghiem : MonoBehaviour
 
         if (manChieu3D != null)
         {
-            // Màn chiếu = "cửa sổ" của máy quay: nằm ngay trước vật trên trục ngắm, phủ đúng góc nhìn ống kính.
+            // Màn chiếu = "cửa sổ" của máy quay trên trục ngắm, phủ đúng góc nhìn ống kính: ngay trước vật
+            // (video trước 3D) hoặc ngay sau vật (video sau 3D, mô hình lồng vào hình thật).
             // Đứng đúng chỗ máy quay thì hình trong video chồng khít lên mô hình 3D.
             var (cam, huong, len) = TuTheMayQuay(goc);
-            float kc = KhopMayQuay.KhoangCachToiVat(goc, cam, caoTamMoHinh, banKinhVat, dinhVat);
+            float kc = CheDoVideoGhep.ManChieuSauVat(cheDoVideoGhep)
+                ? KhopMayQuay.KhoangCachSauVat(goc, cam, caoTamMoHinh, banKinhVat, dayVat)
+                : KhopMayQuay.KhoangCachToiVat(goc, cam, caoTamMoHinh, banKinhVat, dinhVat);
             var (viTri, xoay, kt) = KhopMayQuay.ManChieu(cam, huong, len, kc, khop.TryGetValue(goc, out var t) ? t.fov : KhopMayQuay.FovMacDinh);
             manChieu3D.localPosition = viTri;
             manChieu3D.localRotation = xoay;
@@ -602,22 +614,26 @@ public class MoPhongThiNghiem : MonoBehaviour
             thanhMoVideo.RegisterValueChangedCallback(e => doMoVideo = e.newValue);
             nh.Add(thanhMoVideo);
 
-            // Video so với mô hình 3D: đè lên (mặc định) / ẩn mô hình / bị mô hình che
-            nh.Add(TaoNhan("Màn chiếu và mô hình 3D", "tn-nhan-nho"));
+            // Vị trí màn chiếu: trước mô hình (mặc định) / sau mô hình / ẩn mô hình
+            nh.Add(TaoNhan("Vị trí màn chiếu video", "tn-nhan-nho"));
             var hangVideo = new VisualElement();
             hangVideo.AddToClassList("tn-hang");
-            foreach (var m in CheDoVideoGhep.TatCa)
+            var dsCheDo = CheDoVideoGhep.TatCa;
+            for (int i = 0; i < dsCheDo.Length; i++)
             {
-                string cd = m;
+                string cd = dsCheDo[i];
                 var nut = new Button(() => DatCheDoVideo(cd)) { text = CheDoVideoGhep.Nhan(cd) };
                 nut.name = "nutVideoGhep_" + cd;
                 nut.AddToClassList("nut-phu");
                 nut.style.flexGrow = 1;
-                if (cd != CheDoVideoGhep.Sau) nut.style.marginRight = 6;
+                if (i < dsCheDo.Length - 1) nut.style.marginRight = 6;
                 if (cd == cheDoVideoGhep) nut.AddToClassList("nut-cong-cu--bat");
                 hangVideo.Add(nut);
             }
             nh.Add(hangVideo);
+            var moTa = TaoNhan(CheDoVideoGhep.MoTa(cheDoVideoGhep), "tn-nhan-nho");
+            moTa.style.whiteSpace = WhiteSpace.Normal;
+            nh.Add(moTa);
             noiDung.Add(nh);
             VeChinhKhop();
         }

@@ -37,6 +37,7 @@
           <ui:Button name="nutVideo3D" text="Video" class="nut-phu nut-nho-3d" />
           <ui:Button name="nutThiNghiem3D" text="Thí nghiệm" class="nut-phu nut-nho-3d" />
           <ui:Button name="nutGhepAR3D" text="Ghép AR" class="nut-phu nut-nho-3d" />
+          <ui:Button name="nutViTriVideo3D" text="Video: trước 3D" class="nut-phu nut-nho-3d an" />
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="bang-chi-tiet">
@@ -95,6 +96,7 @@
           <ui:Button name="nutVideo" text="Video" class="nut-cong-cu" />
           <ui:Button name="nutThiNghiemAR" text="Thí nghiệm" class="nut-cong-cu" />
           <ui:Button name="nutGhepAR" text="Ghép AR" class="nut-cong-cu" />
+          <ui:Button name="nutViTriVideo" text="Video: trước 3D" class="nut-cong-cu an" />
           <ui:Button name="nutThongTin" text="Thông tin" class="nut-cong-cu" />
         </ui:VisualElement>
       </ui:VisualElement>

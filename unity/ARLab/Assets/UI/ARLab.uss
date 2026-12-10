@@ -819,6 +819,7 @@
 /* ------------------------------------------------ Tái tạo vật lí & Ghép AR */
 .hang-nut-3d {
   flex-direction: row;
+  flex-wrap: wrap;            /* thêm nút "Video: trước/sau 3D" khi Ghép AR: chật thì xuống dòng */
   justify-content: flex-end;
 }
 
@@ -826,6 +827,7 @@
   height: 34px;
   padding: 0 12px;
   margin-left: 8px;
+  margin-top: 6px;
   font-size: 12px;
 }
 

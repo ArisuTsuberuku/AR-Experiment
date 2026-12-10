@@ -40,7 +40,7 @@ public class AppARLab : MonoBehaviour
     GoiThiNghiem dangXem;
     GltfImport moHinh;
     Transform hopMoHinh;
-    Button nutAR, nutThiNghiem3D, nutGhepAR3D, nutVideo3D;
+    Button nutAR, nutThiNghiem3D, nutGhepAR3D, nutVideo3D, nutViTriVideo3D;
     VisualElement hangNut3D;
     float chieuCao;
     int luotNap;
@@ -116,6 +116,8 @@ public class AppARLab : MonoBehaviour
         }
         if (nutThiNghiem3D != null) nutThiNghiem3D.clicked += () => moPhong?.BatTatBang();
         if (nutGhepAR3D != null) nutGhepAR3D.clicked += () => moPhong?.BatTatGhepAR();
+        nutViTriVideo3D = r.Q<Button>("nutViTriVideo3D");
+        if (nutViTriVideo3D != null) nutViTriVideo3D.clicked += () => moPhong?.DoiTruocSau();
 
         xem3D.GanKhung(r.Q("khung3D"));
         VeManThuVien();
@@ -461,6 +463,10 @@ public class AppARLab : MonoBehaviour
         nutVideo3D?.EnableInClassList("nut-cong-cu--bat", coVideo && lopVideo.DangHien);
         nutThiNghiem3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangHienBang);
         nutGhepAR3D?.EnableInClassList("nut-cong-cu--bat", co && moPhong.DangGhepAR);
+        // nút đổi vị trí màn chiếu video (trước ⇄ sau mô hình) chỉ hiện khi đang Ghép AR
+        bool coViTri = co && moPhong.DangGhepAR;
+        nutViTriVideo3D?.EnableInClassList("an", !coViTri);
+        if (coViTri && nutViTriVideo3D != null) nutViTriVideo3D.text = CheDoVideoGhep.NhanNutNhanh(moPhong.CheDoVideo);
     }
 
     // Mặt phẳng trong suốt dưới đáy mô hình chỉ để nhận bóng đổ (đi theo mô hình sang màn AR).

@@ -21,8 +21,9 @@ public class ThongSoMayQuay
 
 /// <summary>
 /// Ghép AR: tính tư thế 5 máy quay ảo và vị trí màn chiếu sao cho, đứng đúng chỗ máy quay,
-/// hình trong video nằm chồng lên đúng mô hình 3D. Màn chiếu đặt ngay trước mô hình (phía máy quay),
-/// vuông góc trục ngắm, kích thước theo góc nhìn ống kính — như một "cửa sổ" của máy quay.
+/// hình trong video nằm chồng lên đúng mô hình 3D. Màn chiếu vuông góc trục ngắm, kích thước theo góc nhìn ống kính
+/// — như một "cửa sổ" của máy quay — đặt ngay trước mô hình (phía máy quay) hoặc ngay sau mô hình (phía xa).
+/// Đứng đúng chỗ máy quay thì hai vị trí trông như nhau (cùng phủ khung nhìn); chỉ khác cái nào che cái nào.
 /// Thông số chỉnh khớp lưu theo từng gói trong máy (PlayerPrefs) và chép ra JSON được.
 /// </summary>
 public static class KhopMayQuay
@@ -117,5 +118,18 @@ public static class KhopMayQuay
         float doc = cam.y - caoTam;
         float tongCach = Mathf.Sqrt(ngang * ngang + doc * doc);
         return Mathf.Max(0.02f, tongCach - banKinhVat - 0.005f);
+    }
+
+    /// <summary>
+    /// Khoảng cách từ máy quay tới ngay sau mặt xa của mô hình (màn chiếu làm nền, mô hình 3D đứng trước video).
+    /// Góc Trên: màn chiếu nằm ngay dưới đáy vật (<paramref name="dayVat"/> = độ cao đáy so với gốc mô hình).
+    /// </summary>
+    public static float KhoangCachSauVat(string goc, Vector3 cam, float caoTam, float banKinhVat, float dayVat)
+    {
+        if (goc == "tren") return Mathf.Max(0.02f, cam.y - dayVat + 0.005f);
+        var ngang = new Vector3(cam.x, 0f, cam.z).magnitude;
+        float doc = cam.y - caoTam;
+        float tongCach = Mathf.Sqrt(ngang * ngang + doc * doc);
+        return Mathf.Max(0.02f, tongCach + banKinhVat + 0.005f);
     }
 }

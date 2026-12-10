@@ -40,7 +40,23 @@ Mọi agent cập nhật file này khi mở và đóng phiên (xem `AGENTS.md`).
 
 23. **Thầy:** cài `work/build/ARLab.apk` (05/12 17:02, 0.5.1 mã 7, 48,3 MB, khoá phát hành). Thử: (a) mở Boyle → khung video góc tắt sẵn, bấm **Video** mới hiện; (b) Ghép AR, đứng ở trụ cam của từng góc: video che khít dụng cụ; lệch thì kéo **Chỉnh khớp** rồi bấm "Chép thông số" gửi lại; (c) mô hình Boyle mới đặt chéo (bơm +28°, giá −32°) — gói 0.1.1 đã đóng trong APK này.
 
+24. **Thầy:** pull nhánh `claude/video-truoc-sau-mo-hinh-3d` (gồm cả PR #1), biên dịch, chạy EditMode test, build. Mở Boyle / Oersted → **Ghép AR**: thanh công cụ có thêm nút **Video: trước 3D** (chỉ hiện khi Ghép AR bật); chạm để đổi **Video: sau 3D** rồi đứng ở trụ cam của từng góc: mô hình 3D phải nằm trước video, chồng lên dụng cụ thật trong video. Góc Trên: video nằm dưới đáy mô hình. Trong bảng Ghép AR có hàng 3 nút Video trước 3D / Video sau 3D / Ẩn 3D.
+
 ## Nhật ký
+
+### 2026-12-10 (11:30) — Ghép AR: nút đổi màn chiếu video ra trước / ra sau mô hình 3D (Claude Code, web)
+
+Thầy Linh: có lúc đặt video **trước** mô hình hợp lí (học sinh xem kĩ chi tiết video), có lúc đặt **sau** hợp lí (lồng mô hình 3D vào thí nghiệm thật) → cần nút chọn.
+
+- Phát hiện: từ 05/12 màn chiếu luôn đặt ngay **trước** mặt gần của vật, nên chế độ cũ "3D che video" (`sau`, chỉ đổi ZTest) thực tế vẫn che mô hình khi đứng ở máy quay.
+- `KhopMayQuay.KhoangCachSauVat` (mới): màn chiếu lùi ra ngay sau mặt xa của vật trên cùng trục ngắm (góc Trên: ngay dưới đáy vật), kích thước vẫn theo góc ống kính → đứng ở máy quay thì video phủ đúng khung như cũ, chỉ khác mô hình 3D nằm trước video.
+- `CheDoVideoGhep`: giữ 3 mã cũ cho `app.json` (`tren` = video trước 3D, mặc định; `sau` = video sau 3D; `an3D` = ẩn 3D). Thêm `ManChieuSauVat`, `DoiTruocSau`, nhãn mới, một dòng giải thích dưới hàng nút.
+- `MoPhongThiNghiem`: chế độ `sau` dùng khoảng cách sau vật; đổi chế độ là dời màn chiếu ngay. Bảng Ghép AR: "Vị trí màn chiếu video" — Video trước 3D | Video sau 3D | Ẩn 3D.
+- Nút nhanh **Video: trước 3D / sau 3D** trên thanh công cụ AR (`nutViTriVideo`) và hàng nút Xem 3D (`nutViTriVideo3D`), chỉ hiện khi Ghép AR bật; hàng nút Xem 3D xuống dòng khi chật.
+- Test EditMode `CheDoVideoGhepAR`, `KhopMayQuayManChieu` thêm kiểm tra vị trí sau vật và nút đổi.
+- App vẫn 0.5.1 (mã 7) vì 0.5.1 chưa phát hành.
+
+Kiểm tra: phiên web, **không có Unity** → chưa biên dịch, chưa chạy test, chưa build. Chưa chạy `sync_vault.py` (vault ở máy nhà).
 
 ### 2026-12-05 (17:10, kiểm trên PC) — Vòng 2 PR #1: biên dịch, sửa lỗi giao diện, dựng lại Boyle, build (Claude Code)
 

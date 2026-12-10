@@ -55,6 +55,6 @@ Ngoài các trường của kênh cập nhật (`phienBan`, `maPhienBan`, `toiTh
 
 | Trường | Giá trị | Tác dụng |
 |---|---|---|
-| `videoGhepAR` | `tren` (mặc định), `an3D`, `sau` | Màn chiếu video trong Ghép AR: đè lên mô hình 3D / tạm ẩn mô hình 3D / bị mô hình 3D che như cũ. Người dùng tự chọn trong bảng Ghép AR thì lựa chọn đó được giữ. |
+| `videoGhepAR` | `tren` (mặc định), `sau`, `an3D` | Vị trí màn chiếu video trong Ghép AR. `tren`: video **trước** mô hình 3D, luôn vẽ đè lên (xem rõ chi tiết video). `sau`: video lùi ra **sau** mô hình (góc Trên: nằm dưới đáy), mô hình 3D đứng trước video — lồng 3D vào thí nghiệm thật. `an3D`: tạm ẩn mô hình 3D. Người dùng tự chọn trong app (bảng Ghép AR hoặc nút "Video: trước/sau 3D") thì lựa chọn đó được giữ. |
 
 Sửa `tools/app.json`, commit, push `main` → workflow đưa lên máy chủ; app áp dụng ở lần mở Ghép AR kế tiếp. App cũ bỏ qua trường lạ, không lỗi.

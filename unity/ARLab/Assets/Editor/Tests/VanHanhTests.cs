@@ -59,6 +59,18 @@ public class VanHanhTests
         Assert.AreEqual("sau", CheDoVideoGhep.Chon("sau", "an3D"), "lựa chọn người dùng thắng máy chủ");
         Assert.AreEqual("tren", CheDoVideoGhep.Chon("lung tung", "sai"), "giá trị sai bỏ qua");
 
+        // Vị trí màn chiếu: chỉ "sau" lùi màn chiếu ra sau mô hình; nút nhanh đổi trước ⇄ sau
+        Assert.IsFalse(CheDoVideoGhep.ManChieuSauVat("tren"));
+        Assert.IsTrue(CheDoVideoGhep.ManChieuSauVat("sau"));
+        Assert.IsFalse(CheDoVideoGhep.ManChieuSauVat("an3D"));
+        Assert.AreEqual("sau", CheDoVideoGhep.DoiTruocSau("tren"));
+        Assert.AreEqual("tren", CheDoVideoGhep.DoiTruocSau("sau"));
+        Assert.AreEqual("tren", CheDoVideoGhep.DoiTruocSau("an3D"), "đang ẩn 3D thì nút nhanh về video trước");
+        CollectionAssert.AreEqual(new[] { "tren", "sau", "an3D" }, CheDoVideoGhep.TatCa, "thứ tự nút: Trước | Sau | Ẩn 3D");
+        Assert.AreEqual("Video trước 3D", CheDoVideoGhep.Nhan("tren"));
+        Assert.AreEqual("Video sau 3D", CheDoVideoGhep.Nhan("sau"));
+        Assert.AreEqual("Video: sau 3D", CheDoVideoGhep.NhanNutNhanh("sau"));
+
         var sh = Shader.Find("ARLab/CatO5Goc");
         Assert.IsNotNull(sh, "thiếu shader ARLab/CatO5Goc");
         var m = new Material(sh);
@@ -114,6 +126,17 @@ public class VanHanhTests
         var (_, xoayT, _) = KhopMayQuay.ManChieu(camT, huongT, lenT, 0.1f, 64f);
         Assert.Less((xoayT * Vector3.right).x, -0.999f, "chiều phải của khung Trên = −X Unity (phía giá ống, như khung Trước)");
         Assert.AreEqual(camT.y - 0.25f - 0.005f, KhopMayQuay.KhoangCachToiVat("tren", camT, 0.1f, 0.12f, 0.25f), 1e-4f);
+
+        // Video sau 3D: màn chiếu lùi ra ngay sau mặt xa của vật (Trên: ngay dưới đáy vật)
+        float kcSau = KhopMayQuay.KhoangCachSauVat("truoc", cam, 0.1f, 0.12f, 0f);
+        Assert.AreEqual(0.4f + 0.12f + 0.005f, kcSau, 1e-4f);
+        Assert.Greater(kcSau, kc, "màn chiếu sau xa máy quay hơn màn chiếu trước");
+        Assert.AreEqual(camT.y - 0f + 0.005f, KhopMayQuay.KhoangCachSauVat("tren", camT, 0.1f, 0.12f, 0f), 1e-4f);
+        // Đứng ở máy quay, màn chiếu trước và sau phủ cùng một khung nhìn (rộng / khoảng cách như nhau)
+        var (_, _, ktTruoc) = KhopMayQuay.ManChieu(cam, huong, len, kc, 64f);
+        var (vtSau, _, ktSau) = KhopMayQuay.ManChieu(cam, huong, len, kcSau, 64f);
+        Assert.AreEqual(ktTruoc.x / kc, ktSau.x / kcSau, 1e-4f);
+        Assert.Less(vtSau.z, 0f, "màn chiếu sau nằm ở phía bên kia tâm vật (−Z)");
 
         // Chỉnh khớp: xoay 90° quanh vật đưa máy Trước sang phía +X
         var t = new ThongSoMayQuay { goc = "truoc", lechDo = 90f, cao = 0.05f, xa = 1.5f };

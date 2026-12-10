@@ -45,7 +45,7 @@ public class ManHinhAR : MonoBehaviour
 
     VisualElement goc, man, vungCham, lopNhan, theHuongDan, lopTamDung, thanhCongCu, bangDuoi;
     Label chip, chipGoc, huongDan, tieuDeBang, noiDungBang;
-    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay, nutVideo, nutThiNghiemAR, nutGhepAR;
+    Button nutDat, nutTachRoi, nutChuThich, nutXoayTay, nutVideo, nutThiNghiemAR, nutGhepAR, nutViTriVideo;
     float tNhanVideo;
 
     GoiThiNghiem goi;
@@ -111,6 +111,9 @@ public class ManHinhAR : MonoBehaviour
         nutGhepAR = goc.Q<Button>("nutGhepAR");
         if (nutThiNghiemAR != null) nutThiNghiemAR.clicked += () => moPhong?.BatTatBang();
         if (nutGhepAR != null) nutGhepAR.clicked += () => moPhong?.BatTatGhepAR();
+        // chỉ hiện khi đang Ghép AR: chạm để đưa màn chiếu video ra trước ⇄ ra sau mô hình 3D
+        nutViTriVideo = goc.Q<Button>("nutViTriVideo");
+        if (nutViTriVideo != null) nutViTriVideo.clicked += () => moPhong?.DoiTruocSau();
         goc.Q<Button>("nutDongAR").clicked += Dong;
         goc.Q<Button>("nutBatLai").clicked += () => StartCoroutine(BatAR());
         goc.Q<Button>("nutTiLe").clicked += () => DatTiLe(1f);
@@ -281,6 +284,13 @@ public class ManHinhAR : MonoBehaviour
         {
             nutGhepAR.SetEnabled(coMP);
             nutGhepAR.EnableInClassList("nut-cong-cu--bat", coMP && moPhong.DangGhepAR);
+        }
+        if (nutViTriVideo != null)
+        {
+            bool hien = coMP && moPhong.DangGhepAR;
+            nutViTriVideo.EnableInClassList("an", !hien);
+            string chu = hien ? CheDoVideoGhep.NhanNutNhanh(moPhong.CheDoVideo) : null;
+            if (hien && nutViTriVideo.text != chu) nutViTriVideo.text = chu;
         }
         if (neo != null)
         {
